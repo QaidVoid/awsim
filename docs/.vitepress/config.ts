@@ -88,6 +88,7 @@ export default defineConfig({
             { text: 'Identity Store', link: '/services/identitystore' },
             { text: 'KMS', link: '/services/kms' },
             { text: 'Secrets Manager', link: '/services/secretsmanager' },
+            { text: 'Security Hub', link: '/services/securityhub' },
             { text: 'SSM Parameter Store', link: '/services/ssm' },
             { text: 'AppConfig', link: '/services/appconfig' },
             { text: 'ACM', link: '/services/acm' },

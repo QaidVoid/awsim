@@ -151,6 +151,7 @@ The gateway checks identity policies for every request, but only a subset of ser
 | SQS | Yes | Queue policies |
 | SNS | Yes | - |
 | Secrets Manager | Yes | Resource-based policies |
+| Security Hub | Yes | - |
 | Lambda | Yes | Function policies |
 | IAM | Yes | - |
 

@@ -72,6 +72,7 @@ Binary values round-trip correctly: a DynamoDB `B` or `BS` attribute arrives as 
 | Route 53 | `route53` | REST-XML | Yes | — | DNS management |
 | S3 | `s3` | REST-XML | Yes* | 51 | Object storage, plus S3 Control Access Points |
 | Secrets Manager | `secretsmanager` | JSON | Yes | — | Secret storage |
+| Security Hub | `securityhub` | REST-JSON | Yes | 15 | Hub, ASFF findings, sample standards and controls catalog |
 | SES | `ses` | REST-JSON (v2) + Query (classic) | Yes | — | Simple Email Service, both APIs |
 | SNS | `sns` | Query | Yes | 21 | Simple Notification Service |
 | SQS | `sqs` | Query | Yes | 17 | Simple Queue Service |
@@ -144,6 +145,7 @@ For operations lists, SDK examples, and limitations, see:
 - [Route 53](/services/route53)
 - [S3](/services/s3)
 - [Secrets Manager](/services/secretsmanager)
+- [Security Hub](/services/securityhub)
 - [SES](/services/ses)
 - [SNS](/services/sns)
 - [SQS](/services/sqs)
