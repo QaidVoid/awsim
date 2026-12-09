@@ -54,6 +54,7 @@ Each model names the upstream commit it was vendored from. Regenerate with `carg
 | s3 | 2006-03-01 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
 | scheduler | 2021-06-30 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
 | secretsmanager | 2017-10-17 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
+| securityhub | 2018-10-26 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
 | servicediscovery | 2017-03-14 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
 | sns | 2010-03-31 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
 | sqs | 2012-11-05 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |

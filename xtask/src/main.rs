@@ -61,6 +61,7 @@ const SERVICES: &[(&str, &[&str])] = &[
     ("s3", &["s3"]),
     ("scheduler", &["scheduler"]),
     ("secretsmanager", &["secrets-manager", "secretsmanager"]),
+    ("securityhub", &["securityhub"]),
     ("sns", &["sns"]),
     ("sqs", &["sqs"]),
     ("ssm", &["ssm"]),
