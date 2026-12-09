@@ -1,0 +1,785 @@
+{
+  "standards": [
+    {
+      "key": "fsbp",
+      "path": "aws-foundational-security-best-practices/v/1.0.0",
+      "name": "AWS Foundational Security Best Practices v1.0.0",
+      "description": "The AWS Foundational Security Best Practices standard is a set of automated security checks that detect when AWS accounts and deployed resources do not align to security best practices. The standard is defined by AWS security experts. This curated set of controls helps improve your security posture in AWS, and cover AWS's most popular and foundational services.",
+      "enabledByDefault": true
+    },
+    {
+      "key": "cis14",
+      "path": "cis-aws-foundations-benchmark/v/1.4.0",
+      "name": "CIS AWS Foundations Benchmark v1.4.0",
+      "description": "The Center for Internet Security (CIS) AWS Foundations Benchmark serves as a set of security configuration best practices for AWS. These industry-accepted best practices provide you with clear, step-by-step implementation and assessment procedures.",
+      "enabledByDefault": true
+    },
+    {
+      "key": "nist",
+      "path": "nist-800-53/v/5.0.0",
+      "name": "NIST Special Publication 800-53 Revision 5",
+      "description": "NIST Special Publication 800-53 Revision 5 (NIST SP 800-53 Rev. 5) is a cybersecurity and compliance framework developed by the National Institute of Standards and Technology (NIST), an agency that's part of the U.S. Department of Commerce. This compliance framework provides a catalog of security and privacy requirements for protecting the confidentiality, integrity, and availability of information systems and critical resources.",
+      "enabledByDefault": false
+    }
+  ],
+  "controls": [
+    {
+      "id": "CloudTrail.1",
+      "title": "CloudTrail should be enabled and configured with at least one multi-Region trail that includes read and write management events",
+      "description": "This control checks whether there is at least one multi-Region AWS CloudTrail trail that captures read and write management events. The control fails if CloudTrail is disabled or if there isn't at least one CloudTrail trail that captures read and write management events.",
+      "severity": "HIGH",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/3.1"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-2(4)",
+          "NIST.800-53.r5 AC-4(26)",
+          "NIST.800-53.r5 AC-6(9)",
+          "NIST.800-53.r5 AU-10",
+          "NIST.800-53.r5 AU-12",
+          "NIST.800-53.r5 AU-2",
+          "NIST.800-53.r5 AU-3",
+          "NIST.800-53.r5 AU-6(3)",
+          "NIST.800-53.r5 AU-6(4)",
+          "NIST.800-53.r5 AU-14(1)",
+          "NIST.800-53.r5 CA-7",
+          "NIST.800-53.r5 SC-7(9)",
+          "NIST.800-53.r5 SI-3(8)",
+          "NIST.800-53.r5 SI-4(20)",
+          "NIST.800-53.r5 SI-7(8)",
+          "NIST.800-53.r5 SA-8(22)"
+        ]
+      }
+    },
+    {
+      "id": "CloudTrail.2",
+      "title": "CloudTrail should have encryption at-rest enabled",
+      "description": "This control checks whether CloudTrail is configured to use the server-side encryption (SSE) AWS KMS key encryption. The control fails if the KmsKeyId isn't defined.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/3.7"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AU-9",
+          "NIST.800-53.r5 CA-9(1)",
+          "NIST.800-53.r5 CM-3(6)",
+          "NIST.800-53.r5 SC-13",
+          "NIST.800-53.r5 SC-28",
+          "NIST.800-53.r5 SC-28(1)",
+          "NIST.800-53.r5 SC-7(10)",
+          "NIST.800-53.r5 SI-7(6)"
+        ]
+      }
+    },
+    {
+      "id": "CloudTrail.4",
+      "title": "CloudTrail log file validation should be enabled",
+      "description": "This control checks whether log file integrity validation is enabled on a CloudTrail trail.",
+      "severity": "LOW",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/3.2"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AU-9",
+          "NIST.800-53.r5 SI-4",
+          "NIST.800-53.r5 SI-7(1)",
+          "NIST.800-53.r5 SI-7(3)",
+          "NIST.800-53.r5 SI-7(7)"
+        ]
+      }
+    },
+    {
+      "id": "CloudTrail.5",
+      "title": "CloudTrail trails should be integrated with Amazon CloudWatch Logs",
+      "description": "This control checks whether CloudTrail trails are configured to send logs to CloudWatch Logs. The control fails if the CloudWatchLogsLogGroupArn property of the trail is empty.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/3.4"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-2(4)",
+          "NIST.800-53.r5 AC-4(26)",
+          "NIST.800-53.r5 AC-6(9)",
+          "NIST.800-53.r5 AU-10",
+          "NIST.800-53.r5 AU-12",
+          "NIST.800-53.r5 AU-2",
+          "NIST.800-53.r5 AU-3",
+          "NIST.800-53.r5 AU-6(1)",
+          "NIST.800-53.r5 AU-6(3)",
+          "NIST.800-53.r5 AU-6(4)",
+          "NIST.800-53.r5 AU-6(5)",
+          "NIST.800-53.r5 AU-7(1)",
+          "NIST.800-53.r5 CA-7",
+          "NIST.800-53.r5 SC-7(9)",
+          "NIST.800-53.r5 SI-20",
+          "NIST.800-53.r5 SI-3(8)",
+          "NIST.800-53.r5 SI-4(20)",
+          "NIST.800-53.r5 SI-4(5)",
+          "NIST.800-53.r5 SI-7(8)"
+        ]
+      }
+    },
+    {
+      "id": "CloudTrail.6",
+      "title": "Ensure the S3 bucket used to store CloudTrail logs is not publicly accessible",
+      "description": "CIS recommends that the S3 bucket policy, or access control list (ACL), applied to the S3 bucket that CloudTrail logs to prevents public access to the CloudTrail logs. If the bucket is publicly accessible, the check generates a failed finding.",
+      "severity": "CRITICAL",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/3.3"
+        ]
+      }
+    },
+    {
+      "id": "CloudTrail.7",
+      "title": "Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket",
+      "description": "S3 bucket access logging generates a log that contains access records for each request made to your S3 bucket. CIS recommends that you enable bucket access logging on the CloudTrail S3 bucket.",
+      "severity": "LOW",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/3.6"
+        ]
+      }
+    },
+    {
+      "id": "CloudWatch.1",
+      "title": "A log metric filter and alarm should exist for usage of the \"root\" user",
+      "description": "To run this check, Security Hub CSPM uses custom logic to perform the exact audit steps prescribed for control 1.7 in the CIS AWS Foundations Benchmark v1.4.0. This control fails if the exact metric filters prescribed by CIS are not used.",
+      "severity": "LOW",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.7",
+          "CIS AWS Foundations Benchmark v1.4.0/4.3"
+        ]
+      }
+    },
+    {
+      "id": "CloudWatch.4",
+      "title": "Ensure a log metric filter and alarm exist for IAM policy changes",
+      "description": "This control checks whether you monitor API calls in real time by directing CloudTrail logs to CloudWatch Logs and establishing corresponding metric filters and alarms. CIS recommends that you create a metric filter and alarm for changes made to IAM policies.",
+      "severity": "LOW",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/4.4"
+        ]
+      }
+    },
+    {
+      "id": "CloudWatch.5",
+      "title": "Ensure a log metric filter and alarm exist for CloudTrail configuration changes",
+      "description": "You can do real-time monitoring of API calls by directing CloudTrail logs to CloudWatch Logs and establishing corresponding metric filters and alarms. CIS recommends that you create a metric filter and alarm for changes to CloudTrail configuration settings.",
+      "severity": "LOW",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/4.5"
+        ]
+      }
+    },
+    {
+      "id": "Config.1",
+      "title": "AWS Config should be enabled and use the service-linked role for resource recording",
+      "description": "This control checks whether AWS Config is enabled in your account in the current AWS Region, records all resources that correspond to controls that are enabled in the current Region, and uses the service-linked AWS Config role. The name of the service-linked role is AWSServiceRoleForConfig.",
+      "severity": "CRITICAL",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/3.5"
+        ],
+        "nist": [
+          "NIST.800-53.r5 CM-3",
+          "NIST.800-53.r5 CM-6(1)",
+          "NIST.800-53.r5 CM-8",
+          "NIST.800-53.r5 CM-8(2)"
+        ]
+      }
+    },
+    {
+      "id": "EC2.2",
+      "title": "VPC default security groups should not allow inbound or outbound traffic",
+      "description": "This control checks whether the default security group of a VPC allows inbound or outbound traffic. The control fails if the security group allows inbound or outbound traffic.",
+      "severity": "HIGH",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/5.3"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-4",
+          "NIST.800-53.r5 AC-4(21)",
+          "NIST.800-53.r5 SC-7",
+          "NIST.800-53.r5 SC-7(11)",
+          "NIST.800-53.r5 SC-7(16)",
+          "NIST.800-53.r5 SC-7(21)",
+          "NIST.800-53.r5 SC-7(4)",
+          "NIST.800-53.r5 SC-7(5)"
+        ]
+      }
+    },
+    {
+      "id": "EC2.6",
+      "title": "VPC flow logging should be enabled in all VPCs",
+      "description": "This control checks whether Amazon VPC Flow Logs are found and enabled for VPCs. The traffic type is set to Reject. The control fails if VPC Flow Logs aren't enabled for VPCs in your account.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/3.9"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-4(26)",
+          "NIST.800-53.r5 AU-12",
+          "NIST.800-53.r5 AU-2",
+          "NIST.800-53.r5 AU-3",
+          "NIST.800-53.r5 AU-6(3)",
+          "NIST.800-53.r5 AU-6(4)",
+          "NIST.800-53.r5 CA-7",
+          "NIST.800-53.r5 SI-7(8)"
+        ]
+      }
+    },
+    {
+      "id": "EC2.7",
+      "title": "EBS default encryption should be enabled",
+      "description": "This control checks whether account-level encryption is enabled by default for Amazon Elastic Block Store (Amazon EBS) volumes. The control fails if the account level encryption isn't enabled for EBS volumes.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/2.2.1"
+        ],
+        "nist": [
+          "NIST.800-53.r5 CA-9(1)",
+          "NIST.800-53.r5 CM-3(6)",
+          "NIST.800-53.r5 SC-13",
+          "NIST.800-53.r5 SC-28",
+          "NIST.800-53.r5 SC-28(1)",
+          "NIST.800-53.r5 SC-7(10)",
+          "NIST.800-53.r5 SI-7(6)"
+        ]
+      }
+    },
+    {
+      "id": "EC2.8",
+      "title": "EC2 instances should use Instance Metadata Service Version 2 (IMDSv2)",
+      "description": "This control checks whether your EC2 instance metadata version is configured with Instance Metadata Service Version 2 (IMDSv2). The control fails if HttpTokens is set to optional.",
+      "severity": "HIGH",
+      "standards": {
+        "fsbp": [],
+        "nist": [
+          "NIST.800-53.r5 AC-3",
+          "NIST.800-53.r5 AC-3(15)",
+          "NIST.800-53.r5 AC-3(7)",
+          "NIST.800-53.r5 AC-6"
+        ]
+      }
+    },
+    {
+      "id": "EC2.21",
+      "title": "Network ACLs should not allow ingress from 0.0.0.0/0 to port 22 or port 3389",
+      "description": "This control checks whether a network access control list (network ACL) allows unrestricted access to the default TCP ports for SSH/RDP ingress traffic. The control fails if the network ACL inbound entry allows a source CIDR block of '0.0.0.0/0' or '::/0' for TCP ports 22 or 3389.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/5.1"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-4(21)",
+          "NIST.800-53.r5 CA-9(1)",
+          "NIST.800-53.r5 CM-2",
+          "NIST.800-53.r5 CM-2(2)",
+          "NIST.800-53.r5 CM-7",
+          "NIST.800-53.r5 SC-7",
+          "NIST.800-53.r5 SC-7(21)",
+          "NIST.800-53.r5 SC-7(5)"
+        ]
+      }
+    },
+    {
+      "id": "EC2.182",
+      "title": "Block public access settings should be enabled for Amazon EBS snapshots",
+      "description": "This control checks whether account level block public access is enabled to prevent sharing of Amazon EBS snapshots to all. The control fails if block public access is not enabled to block sharing of Amazon EBS snapshots to all.",
+      "severity": "HIGH",
+      "standards": {
+        "fsbp": []
+      }
+    },
+    {
+      "id": "GuardDuty.1",
+      "title": "GuardDuty should be enabled",
+      "description": "This control checks whether Amazon GuardDuty is enabled in your GuardDuty account and Region.",
+      "severity": "HIGH",
+      "standards": {
+        "fsbp": [],
+        "nist": [
+          "NIST.800-53.r5 AC-2(12)",
+          "NIST.800-53.r5 AU-6(1)",
+          "NIST.800-53.r5 AU-6(5)",
+          "NIST.800-53.r5 CA-7",
+          "NIST.800-53.r5 CM-8(3)",
+          "NIST.800-53.r5 RA-3(4)",
+          "NIST.800-53.r5 SA-11(1)",
+          "NIST.800-53.r5 SA-11(6)",
+          "NIST.800-53.r5 SA-15(2)",
+          "NIST.800-53.r5 SA-15(8)",
+          "NIST.800-53.r5 SA-8(19)",
+          "NIST.800-53.r5 SA-8(21)",
+          "NIST.800-53.r5 SA-8(25)",
+          "NIST.800-53.r5 SC-5",
+          "NIST.800-53.r5 SC-5(1)",
+          "NIST.800-53.r5 SC-5(3)",
+          "NIST.800-53.r5 SI-20",
+          "NIST.800-53.r5 SI-3(8)",
+          "NIST.800-53.r5 SI-4",
+          "NIST.800-53.r5 SI-4(1)",
+          "NIST.800-53.r5 SI-4(13)",
+          "NIST.800-53.r5 SI-4(2)",
+          "NIST.800-53.r5 SI-4(22)",
+          "NIST.800-53.r5 SI-4(25)",
+          "NIST.800-53.r5 SI-4(4)",
+          "NIST.800-53.r5 SI-4(5)"
+        ]
+      }
+    },
+    {
+      "id": "IAM.1",
+      "title": "IAM policies should not allow full \"*\" administrative privileges",
+      "description": "This control checks whether the default version of IAM policies (also known as customer managed policies) has administrator access by including a statement with \"Effect\": \"Allow\" with \"Action\": \"*\" over \"Resource\": \"*\". The control fails if you have IAM policies with such a statement.",
+      "severity": "HIGH",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.16"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-2",
+          "NIST.800-53.r5 AC-2(1)",
+          "NIST.800-53.r5 AC-3",
+          "NIST.800-53.r5 AC-3(15)",
+          "NIST.800-53.r5 AC-3(7)",
+          "NIST.800-53.r5 AC-5",
+          "NIST.800-53.r5 AC-6",
+          "NIST.800-53.r5 AC-6(10)",
+          "NIST.800-53.r5 AC-6(2)",
+          "NIST.800-53.r5 AC-6(3)"
+        ]
+      }
+    },
+    {
+      "id": "IAM.2",
+      "title": "IAM users should not have IAM policies attached",
+      "description": "This control checks whether your IAM users have policies attached. The control fails if your IAM users have policies attached.",
+      "severity": "LOW",
+      "standards": {
+        "fsbp": [],
+        "nist": [
+          "NIST.800-53.r5 AC-2",
+          "NIST.800-53.r5 AC-2(1)",
+          "NIST.800-53.r5 AC-3",
+          "NIST.800-53.r5 AC-3(15)",
+          "NIST.800-53.r5 AC-3(7)",
+          "NIST.800-53.r5 AC-6",
+          "NIST.800-53.r5 AC-6(3)"
+        ]
+      }
+    },
+    {
+      "id": "IAM.3",
+      "title": "IAM users' access keys should be rotated every 90 days or less",
+      "description": "This control checks whether the active access keys are rotated within 90 days.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.14"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-2(1)",
+          "NIST.800-53.r5 AC-2(3)",
+          "NIST.800-53.r5 AC-3(15)"
+        ]
+      }
+    },
+    {
+      "id": "IAM.4",
+      "title": "IAM root user access key should not exist",
+      "description": "This control checks whether the root user access key is present.",
+      "severity": "CRITICAL",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.4"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-2(1)",
+          "NIST.800-53.r5 AC-3(15)",
+          "NIST.800-53.r5 AC-3(7)",
+          "NIST.800-53.r5 AC-6",
+          "NIST.800-53.r5 AC-6(10)",
+          "NIST.800-53.r5 AC-6(2)"
+        ]
+      }
+    },
+    {
+      "id": "IAM.5",
+      "title": "MFA should be enabled for all IAM users that have a console password",
+      "description": "This control checks whether AWS multi-factor authentication (MFA) is enabled for all IAM users that use a console password.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.10"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-2(1)",
+          "NIST.800-53.r5 AC-3(15)",
+          "NIST.800-53.r5 IA-2(1)",
+          "NIST.800-53.r5 IA-2(2)",
+          "NIST.800-53.r5 IA-2(6)",
+          "NIST.800-53.r5 IA-2(8)"
+        ]
+      }
+    },
+    {
+      "id": "IAM.6",
+      "title": "Hardware MFA should be enabled for the root user",
+      "description": "This control checks whether your AWS account is enabled to use a hardware multi-factor authentication (MFA) device to sign in with root user credentials. The control fails if hardware MFA isn't enabled or virtual MFA devices are permitted for signing in with root user credentials.",
+      "severity": "CRITICAL",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.6"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-2(1)",
+          "NIST.800-53.r5 AC-3(15)",
+          "NIST.800-53.r5 IA-2(1)",
+          "NIST.800-53.r5 IA-2(2)",
+          "NIST.800-53.r5 IA-2(6)",
+          "NIST.800-53.r5 IA-2(8)"
+        ]
+      }
+    },
+    {
+      "id": "IAM.9",
+      "title": "MFA should be enabled for the root user",
+      "description": "This control checks whether multi-factor authentication (MFA) is enabled for the IAM root user of an AWS account to sign in to the AWS Management Console. The control fails if MFA isn't enabled for the root user of the account.",
+      "severity": "CRITICAL",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.5"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-2(1)",
+          "NIST.800-53.r5 AC-3(15)",
+          "NIST.800-53.r5 IA-2(1)",
+          "NIST.800-53.r5 IA-2(2)",
+          "NIST.800-53.r5 IA-2(6)",
+          "NIST.800-53.r5 IA-2(8)"
+        ]
+      }
+    },
+    {
+      "id": "IAM.15",
+      "title": "Ensure IAM password policy requires minimum password length of 14 or greater",
+      "description": "Use IAM password policies to ensure that passwords are at least a given length. CIS recommends that the password policy require a minimum password length of 14 characters.",
+      "severity": "MEDIUM",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.8"
+        ]
+      }
+    },
+    {
+      "id": "IAM.16",
+      "title": "Ensure IAM password policy prevents password reuse",
+      "description": "This control checks whether the number of passwords to remember is set to 24. The control fails if the value is not 24.",
+      "severity": "LOW",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.9"
+        ]
+      }
+    },
+    {
+      "id": "IAM.18",
+      "title": "Ensure a support role has been created to manage incidents with AWS Support",
+      "description": "AWS provides a support center that can be used for incident notification and response, as well as technical support and customer services. Create an IAM role to allow authorized users to manage incidents with AWS Support.",
+      "severity": "LOW",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/1.17"
+        ]
+      }
+    },
+    {
+      "id": "KMS.3",
+      "title": "AWS KMS keys should not be deleted unintentionally",
+      "description": "This control checks whether KMS keys are scheduled for deletion. The control fails if a KMS key is scheduled for deletion.",
+      "severity": "CRITICAL",
+      "standards": {
+        "fsbp": [],
+        "nist": [
+          "NIST.800-53.r5 SC-12",
+          "NIST.800-53.r5 SC-12(2)"
+        ]
+      }
+    },
+    {
+      "id": "KMS.4",
+      "title": "AWS KMS key rotation should be enabled",
+      "description": "AWS KMS enables customers to rotate the backing key, which is key material stored in AWS KMS and is tied to the key ID of the KMS key. CIS recommends that you enable KMS key rotation.",
+      "severity": "MEDIUM",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/3.8"
+        ],
+        "nist": [
+          "NIST.800-53.r5 SC-12",
+          "NIST.800-53.r5 SC-12(2)",
+          "NIST.800-53.r5 SC-28(3)"
+        ]
+      }
+    },
+    {
+      "id": "KMS.5",
+      "title": "KMS keys should not be publicly accessible",
+      "description": "This controls checks whether an AWS KMS key is publicly accessible. The control fails if the KMS key is publicly accessible.",
+      "severity": "CRITICAL",
+      "standards": {
+        "fsbp": []
+      }
+    },
+    {
+      "id": "Lambda.1",
+      "title": "Lambda function policies should prohibit public access",
+      "description": "This control checks whether the Lambda function resource-based policy prohibits public access outside of your account. The control fails if public access is permitted.",
+      "severity": "CRITICAL",
+      "standards": {
+        "fsbp": [],
+        "nist": [
+          "NIST.800-53.r5 AC-21",
+          "NIST.800-53.r5 AC-3",
+          "NIST.800-53.r5 AC-3(7)",
+          "NIST.800-53.r5 AC-4",
+          "NIST.800-53.r5 AC-4(21)",
+          "NIST.800-53.r5 AC-6",
+          "NIST.800-53.r5 SC-7",
+          "NIST.800-53.r5 SC-7(11)",
+          "NIST.800-53.r5 SC-7(16)",
+          "NIST.800-53.r5 SC-7(20)",
+          "NIST.800-53.r5 SC-7(21)",
+          "NIST.800-53.r5 SC-7(3)",
+          "NIST.800-53.r5 SC-7(4)",
+          "NIST.800-53.r5 SC-7(9)"
+        ]
+      }
+    },
+    {
+      "id": "Lambda.3",
+      "title": "Lambda functions should be in a VPC",
+      "description": "This control checks whether a Lambda function is deployed in a virtual private cloud (VPC). The control fails if the Lambda function isn't deployed in a VPC.",
+      "severity": "LOW",
+      "standards": {
+        "nist": [
+          "NIST.800-53.r5 AC-21",
+          "NIST.800-53.r5 AC-3",
+          "NIST.800-53.r5 AC-3(7)",
+          "NIST.800-53.r5 AC-4",
+          "NIST.800-53.r5 AC-4(21)",
+          "NIST.800-53.r5 AC-6",
+          "NIST.800-53.r5 SC-7",
+          "NIST.800-53.r5 SC-7(11)",
+          "NIST.800-53.r5 SC-7(16)",
+          "NIST.800-53.r5 SC-7(20)",
+          "NIST.800-53.r5 SC-7(21)",
+          "NIST.800-53.r5 SC-7(3)",
+          "NIST.800-53.r5 SC-7(4)",
+          "NIST.800-53.r5 SC-7(9)"
+        ]
+      }
+    },
+    {
+      "id": "RDS.2",
+      "title": "RDS DB Instances should prohibit public access, as determined by the PubliclyAccessible configuration",
+      "description": "This control checks whether Amazon RDS instances are publicly accessible by evaluating the PubliclyAccessible field in the instance configuration item.",
+      "severity": "CRITICAL",
+      "standards": {
+        "fsbp": [],
+        "nist": [
+          "NIST.800-53.r5 AC-4",
+          "NIST.800-53.r5 AC-4(21)",
+          "NIST.800-53.r5 SC-7",
+          "NIST.800-53.r5 SC-7(11)",
+          "NIST.800-53.r5 SC-7(16)",
+          "NIST.800-53.r5 SC-7(21)",
+          "NIST.800-53.r5 SC-7(4)",
+          "NIST.800-53.r5 SC-7(5)"
+        ]
+      }
+    },
+    {
+      "id": "RDS.3",
+      "title": "RDS DB instances should have encryption at-rest enabled",
+      "description": "This control checks whether storage encryption is enabled for your Amazon RDS DB instances.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/2.3.1"
+        ],
+        "nist": [
+          "NIST.800-53.r5 CA-9(1)",
+          "NIST.800-53.r5 CM-3(6)",
+          "NIST.800-53.r5 SC-13",
+          "NIST.800-53.r5 SC-28",
+          "NIST.800-53.r5 SC-28(1)",
+          "NIST.800-53.r5 SC-7(10)",
+          "NIST.800-53.r5 SI-7(6)"
+        ]
+      }
+    },
+    {
+      "id": "S3.1",
+      "title": "S3 general purpose buckets should have block public access settings enabled",
+      "description": "This control checks whether the preceding Amazon S3 block public access settings are configured at the account level for an S3 general purpose bucket. The control fails if one or more of the block public access settings are set to false.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/2.1.5"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-21",
+          "NIST.800-53.r5 AC-3",
+          "NIST.800-53.r5 AC-3(7)",
+          "NIST.800-53.r5 AC-4",
+          "NIST.800-53.r5 AC-4(21)",
+          "NIST.800-53.r5 AC-6",
+          "NIST.800-53.r5 SC-7",
+          "NIST.800-53.r5 SC-7(11)",
+          "NIST.800-53.r5 SC-7(16)",
+          "NIST.800-53.r5 SC-7(20)",
+          "NIST.800-53.r5 SC-7(21)",
+          "NIST.800-53.r5 SC-7(3)",
+          "NIST.800-53.r5 SC-7(4)",
+          "NIST.800-53.r5 SC-7(9)"
+        ]
+      }
+    },
+    {
+      "id": "S3.2",
+      "title": "S3 general purpose buckets should block public read access",
+      "description": "This control checks whether an Amazon S3 general purpose bucket permits public read access. The control fails if the bucket permits public read access.",
+      "severity": "CRITICAL",
+      "standards": {
+        "fsbp": [],
+        "nist": [
+          "NIST.800-53.r5 AC-21",
+          "NIST.800-53.r5 AC-3",
+          "NIST.800-53.r5 AC-3(7)",
+          "NIST.800-53.r5 AC-4",
+          "NIST.800-53.r5 AC-4(21)",
+          "NIST.800-53.r5 AC-6",
+          "NIST.800-53.r5 SC-7",
+          "NIST.800-53.r5 SC-7(11)",
+          "NIST.800-53.r5 SC-7(16)",
+          "NIST.800-53.r5 SC-7(20)",
+          "NIST.800-53.r5 SC-7(21)",
+          "NIST.800-53.r5 SC-7(3)",
+          "NIST.800-53.r5 SC-7(4)",
+          "NIST.800-53.r5 SC-7(9)"
+        ]
+      }
+    },
+    {
+      "id": "S3.5",
+      "title": "S3 general purpose buckets should require requests to use TLS",
+      "description": "This control checks whether an Amazon S3 general purpose bucket has a policy that requires requests to use TLS. The control fails if the bucket policy doesn't require requests to use TLS.",
+      "severity": "MEDIUM",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/2.1.2"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-17(2)",
+          "NIST.800-53.r5 AC-4",
+          "NIST.800-53.r5 IA-5(1)",
+          "NIST.800-53.r5 SC-12(3)",
+          "NIST.800-53.r5 SC-13",
+          "NIST.800-53.r5 SC-23",
+          "NIST.800-53.r5 SC-23(3)",
+          "NIST.800-53.r5 SC-7(4)",
+          "NIST.800-53.r5 SC-8",
+          "NIST.800-53.r5 SC-8(1)",
+          "NIST.800-53.r5 SC-8(2)",
+          "NIST.800-53.r5 SI-7(6)"
+        ]
+      }
+    },
+    {
+      "id": "S3.8",
+      "title": "S3 general purpose buckets should block public access",
+      "description": "This control checks whether an Amazon S3 general purpose bucket blocks public access at the bucket level. Block Public Access at the S3 bucket level provides controls to ensure that objects never have public access.",
+      "severity": "HIGH",
+      "standards": {
+        "fsbp": [],
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/2.1.5"
+        ],
+        "nist": [
+          "NIST.800-53.r5 AC-21",
+          "NIST.800-53.r5 AC-3",
+          "NIST.800-53.r5 AC-3(7)",
+          "NIST.800-53.r5 AC-4",
+          "NIST.800-53.r5 AC-4(21)",
+          "NIST.800-53.r5 AC-6",
+          "NIST.800-53.r5 SC-7",
+          "NIST.800-53.r5 SC-7(11)",
+          "NIST.800-53.r5 SC-7(16)",
+          "NIST.800-53.r5 SC-7(20)",
+          "NIST.800-53.r5 SC-7(21)",
+          "NIST.800-53.r5 SC-7(3)",
+          "NIST.800-53.r5 SC-7(4)",
+          "NIST.800-53.r5 SC-7(9)"
+        ]
+      }
+    },
+    {
+      "id": "S3.20",
+      "title": "S3 general purpose buckets should have MFA delete enabled",
+      "description": "This control checks whether multi-factor authentication (MFA) delete is enabled for an Amazon S3 general purpose bucket. The control fails if MFA delete is not enabled for the bucket.",
+      "severity": "LOW",
+      "standards": {
+        "cis14": [
+          "CIS AWS Foundations Benchmark v1.4.0/2.1.3"
+        ],
+        "nist": [
+          "NIST.800-53.r5 CA-9(1)",
+          "NIST.800-53.r5 CM-2",
+          "NIST.800-53.r5 CM-2(2)",
+          "NIST.800-53.r5 CM-3",
+          "NIST.800-53.r5 SC-5(2)"
+        ]
+      }
+    },
+    {
+      "id": "S3.24",
+      "title": "S3 Multi-Region Access Points should have block public access settings enabled",
+      "description": "This control checks whether an Amazon S3 Multi-Region Access Point has block public access settings enabled. The control fails when the Multi-Region Access Point doesn't have block public access settings enabled.",
+      "severity": "HIGH",
+      "standards": {
+        "fsbp": []
+      }
+    }
+  ]
+}

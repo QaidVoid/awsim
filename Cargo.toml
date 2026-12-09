@@ -65,6 +65,7 @@ awsim-route53 = { path = "crates/awsim-route53", version = "0.8.0" }
 awsim-s3 = { path = "crates/awsim-s3", version = "0.8.0" }
 awsim-scheduler = { path = "crates/awsim-scheduler", version = "0.8.0" }
 awsim-secretsmanager = { path = "crates/awsim-secretsmanager", version = "0.8.0" }
+awsim-securityhub = { path = "crates/awsim-securityhub", version = "0.8.0" }
 awsim-servicediscovery = { path = "crates/awsim-servicediscovery", version = "0.8.0" }
 awsim-ses = { path = "crates/awsim-ses", version = "0.8.0" }
 awsim-sns = { path = "crates/awsim-sns", version = "0.8.0" }
