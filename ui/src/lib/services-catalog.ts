@@ -49,6 +49,7 @@ import Server from "@lucide/svelte/icons/server";
 import Settings from "@lucide/svelte/icons/settings";
 import Share2 from "@lucide/svelte/icons/share-2";
 import Shield from "@lucide/svelte/icons/shield";
+import ShieldAlert from "@lucide/svelte/icons/shield-alert";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
 import Snowflake from "@lucide/svelte/icons/snowflake";
 import SquareTerminal from "@lucide/svelte/icons/square-terminal";
@@ -391,6 +392,14 @@ export const SERVICES: Service[] = [
     category: "Security",
     icon: Shield,
     keywords: ["firewall"],
+  },
+  {
+    id: "securityhub",
+    name: "Security Hub",
+    href: "/securityhub",
+    category: "Security",
+    icon: ShieldAlert,
+    keywords: ["findings", "asff", "compliance", "standards"],
   },
   {
     id: "sts",
