@@ -246,7 +246,7 @@ fn update_models(args: &[String]) -> Result<(), String> {
         }
     }
 
-    write_provenance(&models_dir, &opts.git_ref, &sha, &commit_date, &vendored)?;
+    write_provenance(&models_dir, &sha, &commit_date, &vendored)?;
     let _ = std::fs::remove_dir_all(&tmp);
 
     println!(
@@ -318,28 +318,98 @@ fn resolve_model(upstream_models: &Path, candidates: &[&str]) -> Option<(PathBuf
     None
 }
 
+/// Where one vendored model came from: its upstream version, commit and commit date.
+#[derive(Clone, Debug, PartialEq)]
+struct Origin {
+    version: String,
+    commit: String,
+    date: String,
+}
+
+/// Rewrite `models/PROVENANCE.md`, recording `vendored` at `sha` and keeping every other
+/// row whose model is still vendored, so refreshing some services never drops the rest.
 fn write_provenance(
     models_dir: &Path,
-    git_ref: &str,
     sha: &str,
     commit_date: &str,
     vendored: &[(String, String)],
 ) -> Result<(), String> {
+    let path = models_dir.join("PROVENANCE.md");
+    let previous = std::fs::read_to_string(&path).unwrap_or_default();
+    let mut rows: BTreeMap<String, Origin> = parse_provenance(&previous)
+        .into_iter()
+        .filter(|(stem, _)| models_dir.join(format!("{stem}.json")).exists())
+        .collect();
+    for (stem, version) in vendored {
+        rows.insert(
+            stem.clone(),
+            Origin {
+                version: version.clone(),
+                commit: sha.to_string(),
+                date: commit_date.to_string(),
+            },
+        );
+    }
+    std::fs::write(&path, render_provenance(&rows))
+        .map_err(|e| format!("write {}: {e}", path.display()))
+}
+
+/// The rows of a provenance file. Rows written before each row named its commit take the
+/// file's `Commit:` and `Date:` header.
+fn parse_provenance(text: &str) -> BTreeMap<String, Origin> {
+    let header = |key: &str| {
+        text.lines()
+            .find_map(|line| line.strip_prefix(key))
+            .map(|rest| rest.trim().to_string())
+            .unwrap_or_default()
+    };
+    let (commit, date) = (header("Commit:"), header("Date:"));
+    let mut rows = BTreeMap::new();
+    for line in text.lines() {
+        let cells: Vec<&str> = line
+            .trim()
+            .trim_matches('|')
+            .split('|')
+            .map(str::trim)
+            .collect();
+        if !line.trim_start().starts_with('|') || cells[0] == "model" || cells[0].starts_with('-') {
+            continue;
+        }
+        let origin = match cells.as_slice() {
+            [_, version] => Origin {
+                version: version.to_string(),
+                commit: commit.clone(),
+                date: date.clone(),
+            },
+            [_, version, commit, date] => Origin {
+                version: version.to_string(),
+                commit: commit.to_string(),
+                date: date.to_string(),
+            },
+            _ => continue,
+        };
+        rows.insert(cells[0].to_string(), origin);
+    }
+    rows
+}
+
+fn render_provenance(rows: &BTreeMap<String, Origin>) -> String {
     let mut body = String::new();
     body.push_str("# Vendored Smithy models\n\n");
-    body.push_str(&format!("Source: {UPSTREAM}\n"));
-    body.push_str(&format!("Ref:    {git_ref}\n"));
-    body.push_str(&format!("Commit: {sha}\n"));
-    body.push_str(&format!("Date:   {commit_date}\n\n"));
-    body.push_str("Regenerate with `cargo xtask update-models --all`.\n\n");
-    body.push_str("| model | upstream version |\n|---|---|\n");
-    let mut rows = vendored.to_vec();
-    rows.sort();
-    for (stem, version) in rows {
-        body.push_str(&format!("| {stem} | {version} |\n"));
+    body.push_str(&format!("Source: {UPSTREAM}\n\n"));
+    body.push_str(
+        "Each model names the upstream commit it was vendored from. Regenerate with \
+         `cargo xtask update-models --all`, or refresh some with \
+         `cargo xtask update-models <SERVICE>...`.\n\n",
+    );
+    body.push_str("| model | upstream version | commit | commit date |\n|---|---|---|---|\n");
+    for (stem, origin) in rows {
+        body.push_str(&format!(
+            "| {stem} | {} | {} | {} |\n",
+            origin.version, origin.commit, origin.date
+        ));
     }
-    let path = models_dir.join("PROVENANCE.md");
-    std::fs::write(&path, body).map_err(|e| format!("write {}: {e}", path.display()))
+    body
 }
 
 fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
@@ -361,4 +431,41 @@ fn workspace_root() -> PathBuf {
         .parent()
         .expect("xtask manifest has a parent")
         .to_path_buf()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const LEGACY: &str = "# Vendored Smithy models\n\nSource: x\nRef:    main\n\
+        Commit: abc\nDate:   2026-06-04T18:12:18Z\n\n| model | upstream version |\n\
+        |---|---|\n| acm | 2015-12-08 |\n| sts | 2011-06-15 |\n";
+
+    #[test]
+    fn legacy_rows_take_the_header_commit() {
+        let rows = parse_provenance(LEGACY);
+        assert_eq!(rows.len(), 2);
+        assert_eq!(
+            rows["acm"],
+            Origin {
+                version: "2015-12-08".into(),
+                commit: "abc".into(),
+                date: "2026-06-04T18:12:18Z".into(),
+            }
+        );
+    }
+
+    #[test]
+    fn rendered_rows_parse_back() {
+        let mut rows = parse_provenance(LEGACY);
+        rows.insert(
+            "securityhub".into(),
+            Origin {
+                version: "2018-10-26".into(),
+                commit: "def".into(),
+                date: "2026-12-01T00:00:00Z".into(),
+            },
+        );
+        assert_eq!(parse_provenance(&render_provenance(&rows)), rows);
+    }
 }
