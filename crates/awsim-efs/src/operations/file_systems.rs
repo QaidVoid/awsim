@@ -126,10 +126,7 @@ fn creation_args_match(fs: &FileSystem, input: &Value) -> bool {
         return false;
     }
     let az_id = input.get("AvailabilityZoneId").and_then(|v| v.as_str());
-    if fs.availability_zone_id.as_deref() != az_id {
-        return false;
-    }
-    true
+    fs.availability_zone_id.as_deref() == az_id
 }
 
 pub fn create_file_system(

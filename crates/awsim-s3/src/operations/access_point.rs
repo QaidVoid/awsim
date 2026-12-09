@@ -97,7 +97,7 @@ fn flag(config: Option<&Value>, field: &str) -> bool {
     config
         .and_then(|c| c.get(field))
         .and_then(Value::as_str)
-        .map_or(true, |v| v.eq_ignore_ascii_case("true"))
+        .is_none_or(|v| v.eq_ignore_ascii_case("true"))
 }
 
 fn key(ctx: &RequestContext, name: &str) -> (String, String) {
