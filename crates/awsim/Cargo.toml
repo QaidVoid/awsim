@@ -41,6 +41,7 @@ awsim-lambda = { workspace = true }
 awsim-route53 = { workspace = true }
 awsim-cloudwatch-metrics = { workspace = true }
 awsim-secretsmanager = { workspace = true }
+awsim-securityhub = { workspace = true }
 awsim-s3 = { workspace = true }
 awsim-ses = { workspace = true }
 awsim-sns = { workspace = true }

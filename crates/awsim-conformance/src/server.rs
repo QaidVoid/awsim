@@ -236,6 +236,13 @@ fn register_services(
     };
     state.register(Arc::new(scheduler), scheduler_routes);
 
+    let securityhub = awsim_securityhub::SecurityHubService::new();
+    let securityhub_routes = {
+        use awsim_core::ServiceHandler;
+        securityhub.routes()
+    };
+    state.register(Arc::new(securityhub), securityhub_routes);
+
     let comprehend = Arc::new(awsim_comprehend::ComprehendService::new());
     state.register(comprehend, vec![]);
 

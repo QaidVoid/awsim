@@ -46,6 +46,7 @@ awsim-route53 = { path = "../awsim-route53" }
 awsim-s3 = { path = "../awsim-s3" }
 awsim-scheduler = { path = "../awsim-scheduler" }
 awsim-secretsmanager = { path = "../awsim-secretsmanager" }
+awsim-securityhub = { path = "../awsim-securityhub" }
 awsim-ses = { path = "../awsim-ses" }
 awsim-sns = { path = "../awsim-sns" }
 awsim-sqs = { path = "../awsim-sqs" }

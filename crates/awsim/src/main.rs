@@ -3453,6 +3453,13 @@ fn register_services(
     let identitystore = Arc::new(awsim_identitystore::IdentityStoreService::new());
     state.register(identitystore, vec![]);
 
+    let securityhub = awsim_securityhub::SecurityHubService::new();
+    let securityhub_routes = {
+        use awsim_core::ServiceHandler;
+        securityhub.routes()
+    };
+    state.register(Arc::new(securityhub), securityhub_routes);
+
     // API Gateway. Register both the v2 (HTTP APIs, signs as `execute-api`)
     // and v1 (REST APIs, signs as `apigateway`) handlers.
     let apigateway = Arc::new(awsim_apigateway::ApiGatewayService::new());

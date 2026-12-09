@@ -194,3 +194,17 @@ async fn lambda_round_trip_preserves_functions() {
         Some("restored-fn")
     );
 }
+
+#[tokio::test]
+async fn securityhub_round_trip_preserves_hub() {
+    let seed = awsim_securityhub::SecurityHubService::new();
+    let target = awsim_securityhub::SecurityHubService::new();
+    round_trip(
+        &seed,
+        &target,
+        ("EnableSecurityHub", json!({})),
+        ("DescribeHub", json!({})),
+        "HubArn",
+    )
+    .await;
+}
