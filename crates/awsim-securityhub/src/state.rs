@@ -75,3 +75,8 @@ impl SecurityHubState {
         self.inner.write().unwrap_or_else(PoisonError::into_inner)
     }
 }
+
+/// A finding's identity is its `ProductArn` together with its `Id`.
+pub fn finding_key(product_arn: &str, id: &str) -> String {
+    format!("{product_arn}\u{0}{id}")
+}

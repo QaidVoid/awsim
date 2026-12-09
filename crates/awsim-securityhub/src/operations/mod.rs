@@ -1,3 +1,4 @@
+pub mod findings;
 pub mod hub;
 pub mod standards;
 pub mod tags;

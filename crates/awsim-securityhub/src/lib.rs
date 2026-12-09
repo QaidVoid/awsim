@@ -1,11 +1,13 @@
 #![deny(warnings)]
 //! AWS Security Hub emulator.
 //!
-//! Covers the hub subscription, a built-in sample catalog of standards
-//! and controls, and hub tags. State is kept per account and Region.
+//! Covers the hub subscription, finding import and query, a built-in
+//! sample catalog of standards and controls, and hub tags. State is
+//! kept per account and Region.
 
 mod catalog;
 mod errors;
+mod filters;
 mod operations;
 mod state;
 
@@ -21,13 +23,15 @@ use awsim_core::{
 use serde_json::Value;
 use tracing::debug;
 
-use operations::{hub, standards, tags};
+use operations::{findings, hub, standards, tags};
 
 /// Every operation this service implements, with its HTTP binding.
 const ROUTES: &[(&str, &str, &str)] = &[
     ("POST", "/accounts", "EnableSecurityHub"),
     ("GET", "/accounts", "DescribeHub"),
     ("DELETE", "/accounts", "DisableSecurityHub"),
+    ("POST", "/findings/import", "BatchImportFindings"),
+    ("POST", "/findings", "GetFindings"),
     ("GET", "/standards", "DescribeStandards"),
     ("POST", "/standards/get", "GetEnabledStandards"),
     ("POST", "/standards/register", "BatchEnableStandards"),
@@ -106,6 +110,8 @@ impl ServiceHandler for SecurityHubService {
             "EnableSecurityHub" => hub::enable_security_hub(state, &input, ctx),
             "DescribeHub" => hub::describe_hub(state, &input, ctx),
             "DisableSecurityHub" => hub::disable_security_hub(state, &input, ctx),
+            "BatchImportFindings" => findings::batch_import_findings(state, &input, ctx),
+            "GetFindings" => findings::get_findings(state, &input, ctx),
             "DescribeStandards" => standards::describe_standards(state, &input, ctx),
             "GetEnabledStandards" => standards::get_enabled_standards(state, &input, ctx),
             "BatchEnableStandards" => standards::batch_enable_standards(state, &input, ctx),
@@ -147,6 +153,44 @@ impl ServiceHandler for SecurityHubService {
                 .map(str::to_string),
             _ => Some(hub::hub_arn(ctx)),
         }
+    }
+
+    /// `BatchImportFindings` authorizes against each product it writes
+    /// to; everything else is the single action and resource pair.
+    fn iam_checks(
+        &self,
+        operation: &str,
+        input: &Value,
+        ctx: &RequestContext,
+    ) -> Vec<(String, String)> {
+        let Some(action) = self.iam_action(operation) else {
+            return Vec::new();
+        };
+        if operation != "BatchImportFindings" {
+            return self
+                .iam_resource(operation, input, ctx)
+                .map(|r| vec![(action, r)])
+                .unwrap_or_default();
+        }
+        let mut products: Vec<String> = input
+            .get("Findings")
+            .and_then(Value::as_array)
+            .map(|fs| {
+                fs.iter()
+                    .filter_map(|f| f.get("ProductArn").and_then(Value::as_str))
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default();
+        products.sort();
+        products.dedup();
+        if products.is_empty() {
+            products.push(format!(
+                "arn:{}:securityhub:{}:{}:product/{}/default",
+                ctx.partition, ctx.region, ctx.account_id, ctx.account_id
+            ));
+        }
+        products.into_iter().map(|p| (action.clone(), p)).collect()
     }
 }
 
