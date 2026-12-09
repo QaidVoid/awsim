@@ -1,7 +1,7 @@
 #![deny(warnings)]
 //! AWS Security Hub emulator.
 //!
-//! Covers the hub subscription, finding import and query, a built-in
+//! Covers the hub subscription, finding import, query and update, a built-in
 //! sample catalog of standards and controls, and hub tags. State is
 //! kept per account and Region.
 
@@ -23,7 +23,7 @@ use awsim_core::{
 use serde_json::Value;
 use tracing::debug;
 
-use operations::{findings, hub, standards, tags};
+use operations::{findings, hub, standards, tags, update};
 
 /// Every operation this service implements, with its HTTP binding.
 const ROUTES: &[(&str, &str, &str)] = &[
@@ -32,6 +32,7 @@ const ROUTES: &[(&str, &str, &str)] = &[
     ("DELETE", "/accounts", "DisableSecurityHub"),
     ("POST", "/findings/import", "BatchImportFindings"),
     ("POST", "/findings", "GetFindings"),
+    ("PATCH", "/findings/batchupdate", "BatchUpdateFindings"),
     ("GET", "/standards", "DescribeStandards"),
     ("POST", "/standards/get", "GetEnabledStandards"),
     ("POST", "/standards/register", "BatchEnableStandards"),
@@ -112,6 +113,7 @@ impl ServiceHandler for SecurityHubService {
             "DisableSecurityHub" => hub::disable_security_hub(state, &input, ctx),
             "BatchImportFindings" => findings::batch_import_findings(state, &input, ctx),
             "GetFindings" => findings::get_findings(state, &input, ctx),
+            "BatchUpdateFindings" => update::batch_update_findings(state, &input, ctx),
             "DescribeStandards" => standards::describe_standards(state, &input, ctx),
             "GetEnabledStandards" => standards::get_enabled_standards(state, &input, ctx),
             "BatchEnableStandards" => standards::batch_enable_standards(state, &input, ctx),

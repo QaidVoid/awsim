@@ -39,7 +39,7 @@ const TYPE_NAMESPACES: &[&str] = &[
 ];
 
 /// A per-finding failure: `(ErrorCode, ErrorMessage)`.
-type Failure = (&'static str, String);
+pub(crate) type Failure = (&'static str, String);
 
 fn asff(detail: impl AsRef<str>) -> Failure {
     (
@@ -142,7 +142,7 @@ fn check_time(f: &Map<String, Value>, name: &str) -> Result<(), Failure> {
     }
 }
 
-fn check_enum(v: Option<&Value>, path: &str, allowed: &[&str]) -> Result<(), Failure> {
+pub(crate) fn check_enum(v: Option<&Value>, path: &str, allowed: &[&str]) -> Result<(), Failure> {
     match v {
         None | Some(Value::Null) => Ok(()),
         Some(Value::String(s)) if allowed.contains(&s.as_str()) => Ok(()),
@@ -153,7 +153,7 @@ fn check_enum(v: Option<&Value>, path: &str, allowed: &[&str]) -> Result<(), Fai
     }
 }
 
-fn check_ratio(v: Option<&Value>, path: &str) -> Result<(), Failure> {
+pub(crate) fn check_ratio(v: Option<&Value>, path: &str) -> Result<(), Failure> {
     match v {
         None | Some(Value::Null) => Ok(()),
         Some(n) if n.as_i64().is_some_and(|n| (0..=100).contains(&n)) => Ok(()),
@@ -163,7 +163,7 @@ fn check_ratio(v: Option<&Value>, path: &str) -> Result<(), Failure> {
     }
 }
 
-fn check_types(v: Option<&Value>, path: &str) -> Result<(), Failure> {
+pub(crate) fn check_types(v: Option<&Value>, path: &str) -> Result<(), Failure> {
     let Some(v) = v.filter(|v| !v.is_null()) else {
         return Ok(());
     };
@@ -190,7 +190,7 @@ fn check_types(v: Option<&Value>, path: &str) -> Result<(), Failure> {
     Ok(())
 }
 
-fn check_severity(v: Option<&Value>, path: &str) -> Result<(), Failure> {
+pub(crate) fn check_severity(v: Option<&Value>, path: &str) -> Result<(), Failure> {
     let Some(v) = v.filter(|v| !v.is_null()) else {
         return Ok(());
     };

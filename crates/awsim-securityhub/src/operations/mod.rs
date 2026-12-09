@@ -2,6 +2,7 @@ pub mod findings;
 pub mod hub;
 pub mod standards;
 pub mod tags;
+pub mod update;
 
 use awsim_core::{AwsError, decode_token, encode_token};
 use serde_json::Value;
