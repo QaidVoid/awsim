@@ -213,8 +213,10 @@ rebinding protection, covered in the Caveats below.
   add `127.0.0.1 aws.qaidvoid.dev` to `/etc/hosts` (or the Windows
   equivalent), or whitelist the zone in the resolver.
 - **Renewal and revocation**. The bundled cert has a 90-day Let's
-  Encrypt lifetime, and awsim releases ship a freshly issued cert on
-  every cut. Two things can make a pinned build start failing. The
+  Encrypt lifetime. A daily workflow reissues it when it is within 30
+  days of expiry or appears on Let's Encrypt's revocation list, and the
+  next nightly build ships the new cert. Two things can make a pinned
+  build start failing. The
   cert expires if you do not upgrade for about three months. It can
   also be revoked at any time, because the private key is public (see
   the next point). In both cases the fix is to upgrade to a newer

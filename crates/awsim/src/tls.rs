@@ -25,8 +25,8 @@ use rcgen::{CertificateParams, DistinguishedName, DnType, KeyPair, SanType};
 
 /// PEM-encoded full-chain cert for `aws.qaidvoid.dev`,
 /// `*.aws.qaidvoid.dev` and `*.s3.aws.qaidvoid.dev`, signed by
-/// Let's Encrypt. Renewed manually via DNS-01 against the
-/// Cloudflare-hosted zone; see `docs/guide/tls.md`.
+/// Let's Encrypt. Reissued via DNS-01 by the `renew-cert` workflow
+/// when it nears expiry or is revoked; see `docs/guide/tls.md`.
 #[cfg(has_bundled_cert)]
 const BUNDLED_CERT: &[u8] = include_bytes!("../assets/aws.qaidvoid.dev/cert.pem");
 
