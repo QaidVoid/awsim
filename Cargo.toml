@@ -53,6 +53,7 @@ awsim-lambda = { path = "crates/awsim-lambda", version = "0.8.0" }
 awsim-memorydb = { path = "crates/awsim-memorydb", version = "0.8.0" }
 awsim-mq = { path = "crates/awsim-mq", version = "0.8.0" }
 awsim-opensearch = { path = "crates/awsim-opensearch", version = "0.8.0" }
+awsim-neptune = { path = "crates/awsim-neptune", version = "0.8.0" }
 awsim-organizations = { path = "crates/awsim-organizations", version = "0.8.0" }
 awsim-pinpoint = { path = "crates/awsim-pinpoint", version = "0.8.0" }
 awsim-pipes = { path = "crates/awsim-pipes", version = "0.8.0" }
@@ -110,6 +111,8 @@ tower-http = { version = "0.6", features = [
 quick-xml = { version = "0.37", features = ["serialize"] }
 flate2 = "1.1"
 saphyr = "0.0.6"
+# openCypher parser of awsim-neptune, pinned because its AST still changes.
+decypher = { version = "=0.7.1", default-features = false }
 # Serialization
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
