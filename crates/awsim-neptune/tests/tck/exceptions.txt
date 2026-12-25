@@ -1,0 +1,145 @@
+Scenarios of the openCypher TCK that AWSim does not pass.
+
+Each group has the reason, the text that the failure has, and the scenarios.
+The features for CALL, temporal types and existential subqueries are not in
+this directory, because Neptune or AWSim has none of these constructs.
+
+Neptune's openCypher stores only simple literals as properties, not lists or maps.
+failure: Property value must be a simple literal
+- Create4 [1]
+- Merge5 [14]
+- Merge5 [15]
+- Return1 [1]
+- Return2 [7]
+- Return2 [9]
+- Return3 [2]
+- Return5 [1]
+- Return5 [3]
+- Return5 [4]
+- Return5 [5]
+- Return6 [3]
+- Set1 [5]
+- Set1 [6]
+- Set1 [7]
+- With5 [2]
+- WithOrderBy1 [31]
+- WithOrderBy1 [32]
+- WithOrderBy2 [9]
+- WithOrderBy2 [10]
+- List6 [2]
+- List9 [1]
+
+Neptune does not support [] for a property key of a node, relationship or map.
+failure: The [] expression with a computed property key is not supported
+- Merge6 [3]
+- Merge6 [6]
+- Merge6 [7]
+- Merge7 [4]
+- Merge7 [5]
+- Graph7 [1]
+- Graph7 [2]
+- Graph7 [3]
+- Map2 [1]
+- Map2 [2]
+- Map2 [4]
+- Map2 [5]
+
+Neptune Database has datetime() as its only temporal type.
+failure: The function `date` is not supported
+- WithOrderBy1 [11]
+- WithOrderBy1 [12]
+- WithOrderBy1 [33]
+- WithOrderBy1 [34]
+- WithOrderBy1 [45]
+- WithOrderBy2 [11]
+- WithOrderBy2 [12]
+
+Neptune Database has datetime() as its only temporal type.
+failure: The function `localtime` is not supported
+- WithOrderBy1 [13]
+- WithOrderBy1 [14]
+- WithOrderBy1 [35]
+- WithOrderBy1 [36]
+- WithOrderBy1 [45]
+- WithOrderBy2 [13]
+- WithOrderBy2 [14]
+
+Neptune Database has datetime() as its only temporal type.
+failure: The function `time` is not supported
+- WithOrderBy1 [15]
+- WithOrderBy1 [16]
+- WithOrderBy1 [37]
+- WithOrderBy1 [38]
+- WithOrderBy1 [45]
+- WithOrderBy2 [15]
+- WithOrderBy2 [16]
+
+Neptune Database has datetime() as its only temporal type.
+failure: The function `localdatetime` is not supported
+- WithOrderBy1 [17]
+- WithOrderBy1 [18]
+- WithOrderBy1 [39]
+- WithOrderBy1 [40]
+- WithOrderBy1 [45]
+- WithOrderBy2 [17]
+- WithOrderBy2 [18]
+
+Neptune's datetime() takes a text, not a map of parts.
+failure: datetime() expected a String but was Map
+- WithOrderBy1 [19]
+- WithOrderBy1 [20]
+- WithOrderBy1 [41]
+- WithOrderBy1 [42]
+- WithOrderBy1 [45]
+- WithOrderBy2 [19]
+- WithOrderBy2 [20]
+
+Neptune does not support the order operators on lists.
+failure: The operators <, <=, > and >= are not supported for a List
+- WithOrderBy1 [45]
+- Comparison2 [4]
+- Precedence3 [6]
+
+Neptune does not support the order operators on paths.
+failure: The operators <, <=, > and >= are not supported for a Path
+- Comparison2 [3]
+
+A node of Neptune must keep at least one label.
+failure: attempting to remove the last label of a node
+- Remove2 [1]
+- Remove3 [8]
+- Remove3 [9]
+- Remove3 [10]
+- Remove3 [11]
+- Remove3 [12]
+- Remove3 [13]
+- Remove3 [14]
+
+Neptune does not support the exponentiation operator.
+failure: The ^ operator is not supported
+- Return2 [1]
+- Precedence2 [2]
+- Precedence2 [3]
+- Precedence2 [4]
+
+AWSim refuses a list of relationships as the variable of a variable length relationship, which openCypher has deprecated.
+failure: expected a Relationship but was List
+- Match4 [8]
+- Match9 [6]
+- Match9 [7]
+
+Neptune supports only static values for SKIP.
+failure: SKIP with a non-static value
+- ReturnSkipLimit1 [3]
+
+Neptune supports only static values for LIMIT.
+failure: LIMIT with a non-static value
+- ReturnSkipLimit2 [6]
+
+Neptune gives the label `vertex` to a node without labels, and labels() shows it.
+failure: vertex
+- Set3 [5]
+- Set3 [6]
+- Set3 [7]
+- Graph3 [1]
+- Graph3 [5]
