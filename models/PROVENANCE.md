@@ -44,6 +44,7 @@ Each model names the upstream commit it was vendored from. Regenerate with `carg
 | lambda | 2015-03-31 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
 | memorydb | 2021-01-01 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
 | mq | 2017-11-27 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
+| neptunedata | 2023-08-01 | 2db75858fb106a3570a7f936172e785c7b2f12c1 | 2026-12-23T19:03:31Z |
 | organizations | 2016-11-28 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
 | pinpoint | 2016-12-01 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |
 | pipes | 2015-10-07 | a51a2ed24797ec37a53c21ffd156ed511b8c73e0 | 2026-06-04T18:12:18Z |

@@ -54,6 +54,7 @@ const SERVICES: &[(&str, &[&str])] = &[
     ("kinesis", &["kinesis"]),
     ("kms", &["kms"]),
     ("lambda", &["lambda"]),
+    ("neptunedata", &["neptunedata"]),
     ("organizations", &["organizations"]),
     ("polly", &["polly"]),
     ("rds", &["rds"]),
