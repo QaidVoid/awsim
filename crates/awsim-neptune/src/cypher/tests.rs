@@ -586,6 +586,9 @@ fn a_pattern_has_a_limited_length() {
         );
     }
     rows(&graph, &format!("CREATE (){}", "-[:R]->()".repeat(5_000)));
+    let graph = ClusterGraph::default();
+    let chain = "-[:R]->()".repeat(199);
+    rows(&graph, &format!("CREATE (:Start), (){chain}"));
     let nodes = vec!["(:Start)"; 400].join(",");
     let siblings = vec!["size([(n)-->(m) | m])"; 300].join(",");
     for query in [
