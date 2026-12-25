@@ -152,6 +152,7 @@ The gateway checks identity policies for every request, but only a subset of ser
 | SNS | Yes | - |
 | Secrets Manager | Yes | Resource-based policies |
 | Security Hub | Yes | - |
+| Neptune (data plane) | Yes | - |
 | Lambda | Yes | Function policies |
 | IAM | Yes | - |
 

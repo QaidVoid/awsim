@@ -55,7 +55,7 @@ All services share the same `http://localhost:4566` endpoint; routing comes from
 | Storage | S3, EFS-style via S3 |
 | Compute | Lambda, ECS, EKS, Batch, EC2 (partial, optional libvirt VMs) |
 | Networking | API Gateway (REST + HTTP), Route 53, ELB, CloudFront |
-| Database | DynamoDB (SQLite-backed), RDS metadata |
+| Database | DynamoDB (SQLite-backed), RDS metadata, Neptune (openCypher) |
 | Messaging | SQS, SNS, EventBridge, EventBridge Scheduler, Kinesis, Firehose |
 | Identity | IAM, STS, Cognito (User + Identity Pools), SSO Admin, Organizations |
 | Security | KMS, Secrets Manager, ACM, WAF, CloudTrail, Security Hub |
@@ -69,7 +69,7 @@ All services share the same `http://localhost:4566` endpoint; routing comes from
 ## Highlights
 
 - **DynamoDB on SQLite.** Items live in a single WAL-mode SQLite database (`{data_dir}/dynamodb.db`) — bounded memory regardless of row count, real ACID `TransactWriteItems`, and an awsim-only `TruncateTable` op for fast resets. See [docs/services/dynamodb.md](docs/services/dynamodb.md).
-- **Real IAM policy enforcement.** Opt-in via `AWSIM_IAM_ENFORCE=true`. Implements identity policies, resource policies, permissions boundaries, SCPs, and session policies with all 26 condition operators. Currently enforced on S3, DynamoDB, KMS, SQS, SNS, Secrets Manager, Security Hub, Lambda, and IAM. See [docs/guide/iam-enforcement.md](docs/guide/iam-enforcement.md).
+- **Real IAM policy enforcement.** Opt-in via `AWSIM_IAM_ENFORCE=true`. Implements identity policies, resource policies, permissions boundaries, SCPs, and session policies with all 26 condition operators. Currently enforced on S3, DynamoDB, KMS, SQS, SNS, Secrets Manager, Security Hub, Neptune queries, Lambda, and IAM. See [docs/guide/iam-enforcement.md](docs/guide/iam-enforcement.md).
 - **Lambda execution.** AWSim runs your function code for real, executing `nodejs*` and `python*` handlers as local subprocesses via the host's `node` / `python3`. Other runtimes return `UnsupportedRuntime`. Supports event source mappings from SQS, Kinesis, and DynamoDB Streams. See [docs/guide/lambda-execution.md](docs/guide/lambda-execution.md).
 - **Persistence.** `--data-dir` enables snapshot-based recovery for tables, queues, secrets, IAM, and most other services. Object/message/code/layer bodies are written to per-service body stores; orphan GC sweeps them on startup. Coverage is not yet universal: some services have no snapshot support, and a snapshot load reports exactly what it did and did not restore rather than claiming success. See [docs/guide/persistence.md](docs/guide/persistence.md).
 - **Admin console.** SvelteKit UI at `http://localhost:5173` (after `cd ui && bun run dev`) — browse buckets, scan DynamoDB, invoke Lambda, list IAM principals, etc. See [docs/guide/admin-console.md](docs/guide/admin-console.md).

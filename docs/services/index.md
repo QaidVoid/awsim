@@ -63,6 +63,7 @@ Binary values round-trip correctly: a DynamoDB `B` or `BS` attribute arrives as 
 | Lambda | `lambda` | REST-JSON | Yes | — | Serverless function execution |
 | MemoryDB | `memorydb` | JSON | Yes | 18 | Redis-compatible clusters, users, ACLs, snapshots |
 | MQ | `mq` | REST-JSON | Yes | 14 | Amazon MQ brokers, users, configurations |
+| Neptune | `neptune-db` | REST-JSON | Yes | 2 | openCypher queries on in-memory graphs; clusters through the RDS API |
 | Organizations | `organizations` | JSON | Yes | — | Account / OU / SCP management |
 | Pinpoint | `mobiletargeting` | REST-JSON | Yes | 15 | Apps, endpoints, segments, campaigns (no real delivery) |
 | Polly | `polly` | REST-JSON | Yes | — | Text-to-speech |
