@@ -123,8 +123,8 @@ fn emit_stream_record(
             .sum()
     };
     let size_bytes: u64 = measure(&keys)
-        + new_image.as_ref().map_or(0, &measure)
-        + old_image.as_ref().map_or(0, &measure);
+        + new_image.as_ref().map_or(0, measure)
+        + old_image.as_ref().map_or(0, measure);
 
     let record = StreamRecord {
         event_id: Uuid::new_v4().to_string(),
