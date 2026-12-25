@@ -305,25 +305,33 @@ fn parse_query_string(qs: &str) -> Vec<(String, String)> {
 }
 
 fn percent_decode(s: &str) -> String {
-    // Simple percent-decoding
-    let mut result = String::with_capacity(s.len());
-    let mut chars = s.chars();
-    while let Some(c) = chars.next() {
-        if c == '%' {
-            let hex: String = chars.by_ref().take(2).collect();
-            if let Ok(byte) = u8::from_str_radix(&hex, 16) {
-                result.push(byte as char);
-            } else {
-                result.push('%');
-                result.push_str(&hex);
-            }
-        } else if c == '+' {
-            result.push(' ');
-        } else {
-            result.push(c);
+    let mut decoded = Vec::with_capacity(s.len());
+    let mut rest = s.as_bytes();
+    while let [first, tail @ ..] = rest {
+        rest = tail;
+        match first {
+            b'%' => match tail.get(..2).and_then(hex_byte) {
+                Some(byte) => {
+                    decoded.push(byte);
+                    rest = &tail[2..];
+                }
+                None => decoded.push(b'%'),
+            },
+            b'+' => decoded.push(b' '),
+            other => decoded.push(*other),
         }
     }
-    result
+    // Bytes that are not UTF-8 stay distinct, one character for each.
+    String::from_utf8(decoded)
+        .unwrap_or_else(|error| error.as_bytes().iter().map(|byte| *byte as char).collect())
+}
+
+fn hex_byte(digits: &[u8]) -> Option<u8> {
+    let digits = std::str::from_utf8(digits).ok()?;
+    if digits.starts_with('+') {
+        return None;
+    }
+    u8::from_str_radix(digits, 16).ok()
 }
 
 /// Convert x-amz-* header names to PascalCase parameter names.
@@ -834,6 +842,19 @@ fn derive_host_id(request_id: &str) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn query_strings_decode_to_utf8() {
+        assert_eq!(
+            parse_query_string("name=caf%C3%A9+%25&bad=%zz%2&plus=%2B&bytes=%FF%FE"),
+            vec![
+                ("name".to_string(), "caf\u{e9} %".to_string()),
+                ("bad".to_string(), "%zz%2".to_string()),
+                ("plus".to_string(), "+".to_string()),
+                ("bytes".to_string(), "\u{ff}\u{fe}".to_string()),
+            ]
+        );
+    }
 
     #[test]
     fn test_match_simple_path() {
