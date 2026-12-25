@@ -550,14 +550,7 @@ async fn process_request(
                     ),
                 ));
             }
-            Some(key)
-                if !state.authz.is_admin_access_key(key)
-                    && state
-                        .authz
-                        .principal_lookup
-                        .resolve_access_key(key)
-                        .is_none() =>
-            {
+            Some(key) if !state.authz.knows_access_key(key) => {
                 return Err((
                     protocol,
                     AwsError::bad_request(
@@ -778,6 +771,13 @@ async fn process_request(
 
     // 6b. IAM authorization (opt-in via AWSIM_IAM_ENFORCE)
     if state.authz.enabled() {
+        if let Some(key) = ctx.access_key.as_deref()
+            && !key.is_empty()
+            && !handler.is_public_operation(&parsed.operation)
+            && !state.authz.knows_access_key(key)
+        {
+            return Err((detected, unknown_access_key_error(&service_name, detected)));
+        }
         let checks = handler.iam_checks_with_context(&parsed.operation, &parsed.input, &ctx);
         for check in &checks {
             state
@@ -1065,6 +1065,34 @@ fn canonicalize_query(query: &str) -> String {
         .map(|(k, v)| format!("{k}={v}"))
         .collect::<Vec<_>>()
         .join("&")
+}
+
+/// The error `service` answers a request signed with an access key AWS
+/// does not know.
+fn unknown_access_key_error(service: &str, protocol: Protocol) -> AwsError {
+    const INVALID_TOKEN: &str = "The security token included in the request is invalid.";
+    match (service, protocol) {
+        ("s3", _) => AwsError::forbidden(
+            "InvalidAccessKeyId",
+            "The AWS Access Key Id you provided does not exist in our records.",
+        ),
+        ("ec2", _) => AwsError {
+            status: StatusCode::UNAUTHORIZED,
+            ..AwsError::forbidden(
+                "AuthFailure",
+                "AWS was not able to validate the provided access credentials",
+            )
+        },
+        ("sqs", Protocol::AwsJson1_0 | Protocol::AwsJson1_1) | (_, Protocol::RestJson1) => {
+            AwsError::forbidden("UnrecognizedClientException", INVALID_TOKEN)
+        }
+        (_, Protocol::AwsJson1_0 | Protocol::AwsJson1_1 | Protocol::RpcV2Cbor) => {
+            AwsError::bad_request("UnrecognizedClientException", INVALID_TOKEN)
+        }
+        (_, Protocol::RestXml | Protocol::AwsQuery | Protocol::Ec2Query) => {
+            AwsError::forbidden("InvalidClientTokenId", INVALID_TOKEN)
+        }
+    }
 }
 
 fn extract_service_info(

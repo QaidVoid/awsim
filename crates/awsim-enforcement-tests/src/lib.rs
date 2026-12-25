@@ -100,6 +100,7 @@ pub async fn start_server_with_scp(
     state.register(Arc::new(neptune), neptune_routes);
 
     let mut authz = AuthzEngine::new(enforce);
+    authz.admin_access_key = Some("admin".to_string());
     let iam_lookup: Arc<dyn awsim_core::PrincipalLookup> =
         Arc::new(awsim_iam::authz::IamPrincipalLookup::new(iam_store));
     authz.principal_lookup = Arc::new(awsim_sts::StsAwarePrincipalLookup::new(

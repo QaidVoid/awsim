@@ -205,13 +205,15 @@ fn chrono_now_iso8601() -> String {
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z")
 }
 
+/// The user an active access key belongs to. AWS refuses a deactivated key
+/// as it refuses an unknown one.
 fn find_user_with_key(state: &IamState, access_key: &str) -> Option<crate::state::User> {
     state.users.iter().find_map(|entry| {
         let user = entry.value();
         if user
             .access_keys
             .iter()
-            .any(|k| k.access_key_id == access_key)
+            .any(|k| k.access_key_id == access_key && k.status == "Active")
         {
             Some(user.clone())
         } else {

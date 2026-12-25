@@ -317,7 +317,7 @@ Policy **validation** is always on: `CreatePolicy`, `CreatePolicyVersion`, `Crea
 ## Behavior Notes
 
 - When `AWSIM_IAM_ENFORCE` is **not** set, requests are allowed regardless of attached policies — useful for rapid prototyping. Set it to `true` to evaluate policies.
-- Credentials issued by `AssumeRole` and `GetSessionToken` are accepted by all AWSim services. Under enforcement, they inherit the role's identity policies.
+- Credentials issued by `AssumeRole` and `GetSessionToken` are accepted by all AWSim services. Under enforcement, `AssumeRole` credentials carry the role's identity policies, and those of `GetSessionToken`, `GetFederationToken` and `AssumeRoot` are refused, because AWSim does not record which principal they belong to.
 - IAM is persistent: users, groups, roles, and policies survive AWSim restarts.
 - Permission boundaries, resource policies, and SCPs are parsed and stored. They are evaluated only under `AWSIM_IAM_ENFORCE=true`.
 - `GetCallerIdentity` always returns account ID `000000000000` regardless of credentials used.

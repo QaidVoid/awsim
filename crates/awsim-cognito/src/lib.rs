@@ -104,6 +104,11 @@ impl ServiceHandler for CognitoService {
         run_blocking(move || dispatch(state, &operation, input, &ctx)).await
     }
 
+    /// Every operation outside the management plane is public.
+    fn is_public_operation(&self, operation: &str) -> bool {
+        self.iam_action(operation).is_none()
+    }
+
     /// Declare IAM actions only for Cognito's management plane. The
     /// public user-plane operations (`SignUp`, `InitiateAuth`,
     /// `GetUser`, password/MFA/device/WebAuthn self-service, refresh and

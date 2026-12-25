@@ -137,6 +137,13 @@ impl ServiceHandler for CognitoIdentityService {
         "cognito-identity"
     }
 
+    fn is_public_operation(&self, operation: &str) -> bool {
+        matches!(
+            operation,
+            "GetId" | "GetCredentialsForIdentity" | "GetOpenIdToken" | "UnlinkIdentity"
+        )
+    }
+
     fn protocol(&self) -> Protocol {
         Protocol::AwsJson1_1
     }

@@ -29,7 +29,7 @@ Four gates are available, all off by default. They are independent and compose:
 
 | Setting | What it does |
 |---|---|
-| `AWSIM_IAM_ENFORCE` | Evaluates IAM policies on every request. Keys bound to an IAM user are enforced; unbound keys act as administrators so the first users can be created. See [IAM enforcement](/guide/iam-enforcement) |
+| `AWSIM_IAM_ENFORCE` | Evaluates IAM policies on every request. Keys bound to an IAM user are enforced; unknown keys are refused, and the admin access key creates the first users. See [IAM enforcement](/guide/iam-enforcement) |
 | `AWSIM_REQUIRE_SIGNED_REQUESTS` | Rejects any request whose access key does not resolve to a known IAM user, with `InvalidClientTokenId` |
 | `AWSIM_VERIFY_SIGV4` | Cryptographically verifies every SigV4 signature against the bound secret, rejecting forgeries with `SignatureDoesNotMatch` |
 | `AWSIM_REQUIRE_OPERATOR_AUTH` | Gates the admin UI and admin endpoints behind a login. See [operator auth](/guide/operator-auth) |

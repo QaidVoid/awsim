@@ -127,13 +127,50 @@ async fn cognito_management_op_enforces_authorization() {
         .expect_err("unknown key must be rejected");
     assert_eq!(
         invalid.code(),
-        Some("InvalidClientTokenId"),
+        Some("UnrecognizedClientException"),
         "got: {invalid:?}"
     );
     assert!(
         !invalid.message().unwrap_or_default().contains(bogus),
         "error message must not leak the access key: {:?}",
         invalid.message()
+    );
+
+    // A public operation is served without credentials, so AWS ignores the
+    // key it is signed with.
+    let public: Value = reqwest::Client::new()
+        .post(&endpoint)
+        .header(
+            "authorization",
+            format!(
+                "AWS4-HMAC-SHA256 Credential={bogus}/20260101/us-east-1/cognito-idp/aws4_request, \
+                 SignedHeaders=host, Signature=x"
+            ),
+        )
+        .header("content-type", "application/x-amz-json-1.1")
+        .header(
+            "x-amz-target",
+            "AWSCognitoIdentityProviderService.InitiateAuth",
+        )
+        .body(
+            json!({
+                "AuthFlow": "USER_PASSWORD_AUTH",
+                "ClientId": "missing",
+                "AuthParameters": { "USERNAME": "u", "PASSWORD": "p" },
+            })
+            .to_string(),
+        )
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(
+        public["__type"]
+            .as_str()
+            .is_some_and(|code| code.contains("ResourceNotFoundException")),
+        "got: {public}"
     );
 }
 

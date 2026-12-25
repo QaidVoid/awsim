@@ -217,6 +217,12 @@ pub trait ServiceHandler: Send + Sync {
         Ok(())
     }
 
+    /// Whether AWS serves `operation` without credentials. Such a request
+    /// is not refused for the key it is signed with.
+    fn is_public_operation(&self, _operation: &str) -> bool {
+        false
+    }
+
     fn iam_action(&self, _operation: &str) -> Option<String> {
         None
     }

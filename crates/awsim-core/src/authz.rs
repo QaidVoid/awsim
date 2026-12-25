@@ -295,6 +295,12 @@ impl AuthzEngine {
         self.is_admin_key(key)
     }
 
+    /// Whether `key` is the admin key or belongs to a principal. AWS refuses
+    /// a request signed with any other key before it reads a policy.
+    pub fn knows_access_key(&self, key: &str) -> bool {
+        self.is_admin_key(key) || self.principal_lookup.resolve_access_key(key).is_some()
+    }
+
     pub fn check(
         &self,
         ctx: &RequestContext,
@@ -334,21 +340,12 @@ impl AuthzEngine {
 
         let principal = match self.principal_lookup.resolve_access_key(access_key) {
             Some(p) => p,
-            // An access key mapping to no IAM principal resolves to an
-            // administrative caller rather than being rejected.
-            //
-            // Rejecting here bricks the instance: IAM is itself enforced,
-            // so with no principals yet created, the very calls needed to
-            // create them are denied and there is no way out in-band. The
-            // documented quick-start key (`test`) hit exactly that.
-            //
-            // Enforcement still applies in full to every key that does
-            // map to a principal, which is what the feature is for:
-            // testing that policies allow and deny what you expect.
-            // Callers wanting unknown keys rejected outright want
-            // authentication, not authorization, and should set
-            // AWSIM_REQUIRE_SIGNED_REQUESTS.
-            None => return Ok(()),
+            None => {
+                return Err(AwsError::forbidden(
+                    "InvalidClientTokenId",
+                    "The security token included in the request is invalid.",
+                ));
+            }
         };
 
         if principal.is_root {
@@ -502,25 +499,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn unmapped_access_key_is_administrative_so_enforcement_can_bootstrap() {
-        // Enforcement on with no IAM principals yet. Rejecting here would
-        // brick the instance: IAM is itself enforced, so the calls needed
-        // to create the first principal would be denied with no way out.
+    fn unknown_access_key_is_refused_without_repeating_it() {
         let engine = AuthzEngine::new(true);
         let mut ctx = RequestContext::new("iam", "us-east-1");
-        ctx.access_key = Some("test".to_string());
+        ctx.access_key = Some("unknown-key".to_string());
 
-        assert!(
-            engine.check(&ctx, "iam:CreateUser", "*").is_ok(),
-            "an unmapped key must be able to administer IAM, otherwise \
-             enforcement cannot be bootstrapped"
-        );
+        let err = engine
+            .check(&ctx, "iam:CreateUser", "*")
+            .expect_err("an unknown key must be refused");
+        assert_eq!(err.code, "InvalidClientTokenId");
+        assert!(!err.message.contains("unknown-key"), "{}", err.message);
+    }
+
+    #[test]
+    fn admin_access_key_bootstraps_the_first_principal() {
+        let mut engine = AuthzEngine::new(true);
+        engine.admin_access_key = Some("root-key".to_string());
+        let mut ctx = RequestContext::new("iam", "us-east-1");
+        ctx.access_key = Some("root-key".to_string());
+
+        assert!(engine.check(&ctx, "iam:CreateUser", "*").is_ok());
     }
 
     #[test]
     fn anonymous_request_is_still_denied() {
-        // Resolving unmapped keys administratively must not extend to
-        // requests carrying no credential at all.
         let engine = AuthzEngine::new(true);
         let ctx = RequestContext::new("s3", "us-east-1");
 

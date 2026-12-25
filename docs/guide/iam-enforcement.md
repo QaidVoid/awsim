@@ -49,27 +49,25 @@ When enforcement is off (default), every request is allowed regardless of policy
 
 ## Who Enforcement Applies To
 
-Enforcement keys off whether the request's access key is bound to an IAM user:
+Enforcement keys off the principal the request's access key belongs to:
 
 | Caller | Treatment |
 |---|---|
-| Access key bound to an IAM user | Fully enforced against that user's identity policies, permissions boundary, SCPs, session policy, and any resource policy |
-| Access key not bound to any user | Treated as an administrator |
+| Active access key of an IAM user, or of an assumed-role session | Fully enforced against that principal's identity policies, permissions boundary, SCPs, session policy, and any resource policy |
+| Any other access key: unknown, deactivated, deleted or expired | Refused, on every service |
 | No credential at all | Denied |
-| `AWSIM_ADMIN_ACCESS_KEY` | Bypasses enforcement entirely (break-glass) |
+| `AWSIM_ADMIN_ACCESS_KEY` (default `awsim-admin`) | Bypasses enforcement entirely, as AWS root credentials do |
 
-The second row is what makes enforcement usable. IAM is itself an enforced service, so if unknown keys were rejected there would be no way to create the first user: the calls needed to bootstrap would be denied, with no in-band recovery. Instead the documented quick-start key (`test`) works out of the box, and everything you actually create is enforced.
+An unknown key is refused with the error the service answers on AWS: `InvalidAccessKeyId` from S3, `AuthFailure` from EC2, `InvalidClientTokenId` from the other XML services (IAM, STS, SNS), and `UnrecognizedClientException` from the JSON services (DynamoDB, Lambda, Cognito). Operations AWS serves without credentials, such as Cognito `InitiateAuth` and `AssumeRoleWithWebIdentity`, ignore the key.
 
-If you want unknown keys rejected rather than treated as administrative, that is authentication rather than authorization. Set `AWSIM_REQUIRE_SIGNED_REQUESTS=true`, which returns `InvalidClientTokenId` for a key that resolves to no IAM user. The two settings compose.
-
-A denial from enforcement returns `AccessDenied` naming the action and resource. If you see `InvalidClientTokenId` instead, that is the signed-request gate, not policy evaluation.
+A denial from policy evaluation returns `AccessDenied` naming the action and resource.
 
 ## Bootstrapping
 
-Starting from a default instance, the sequence is:
+The quick-start key (`test`) names no IAM user, so it stops working once enforcement is on. Start with the admin access key instead:
 
-1. Start with `AWSIM_IAM_ENFORCE=true`. Your existing credentials keep working, because they are not yet bound to a user.
-2. Create users, policies and access keys using those credentials.
+1. Start with `AWSIM_IAM_ENFORCE=true`.
+2. Create users, policies and access keys, signing with the admin access key. The secret can be any value unless `AWSIM_VERIFY_SIGV4` is on.
 3. Switch your client to a created user's access key. It is now enforced.
 
 To recover from locking yourself out, restart with `AWSIM_ADMIN_ACCESS_KEY` set to a key you control, or without `AWSIM_IAM_ENFORCE`.
@@ -81,6 +79,9 @@ Create a user with an access key, attach an S3-restricted policy, and observe an
 ```bash
 # Start AWSim with enforcement on
 AWSIM_IAM_ENFORCE=true ./awsim &
+
+# Bootstrap with the admin access key
+export AWS_ACCESS_KEY_ID=awsim-admin AWS_SECRET_ACCESS_KEY=awsim-admin
 
 # Create user + access key
 aws --endpoint-url http://localhost:4566 iam create-user --user-name alice
@@ -156,7 +157,7 @@ The gateway checks identity policies for every request, but only a subset of ser
 | Lambda | Yes | Function policies |
 | IAM | Yes | - |
 
-Services not listed above are **silently bypassed** - the enforcement hook is not wired in yet, so requests succeed regardless of policy. This lets you roll out enforcement incrementally without breaking existing tests.
+Services not listed above are **silently bypassed** - the enforcement hook is not wired in yet, so requests signed with a known key succeed regardless of policy. This lets you roll out enforcement incrementally without breaking existing tests.
 
 ## Wiring a Service
 

@@ -477,6 +477,13 @@ impl ServiceHandler for StsService {
         "sts"
     }
 
+    fn is_public_operation(&self, operation: &str) -> bool {
+        matches!(
+            operation,
+            "AssumeRoleWithSAML" | "AssumeRoleWithWebIdentity"
+        )
+    }
+
     /// The live sessions it issued, and those Cognito Identity issued through the shared store.
     fn snapshot(&self) -> Option<Vec<u8>> {
         serde_json::to_vec(&self.sessions.live()).ok()

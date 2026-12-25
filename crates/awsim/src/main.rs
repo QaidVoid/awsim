@@ -2681,12 +2681,8 @@ async fn admin_not_found(uri: axum::http::Uri) -> axum::response::Response {
 }
 
 /// Describe the enforcement model at startup when `AWSIM_IAM_ENFORCE` is
-/// on, so the unmapped-key rule is discoverable without reading the guide.
-///
-/// Enabling enforcement used to leave the instance unusable with the
-/// documented quick-start credentials, and the resulting error pointed at
-/// SigV4 rather than IAM. Saying the rule out loud once at boot is what
-/// stops that being surprising.
+/// on, so the refusal of the quick-start `test` key is discoverable
+/// without reading the guide.
 fn report_iam_enforcement_model() {
     let enforcing = std::env::var("AWSIM_IAM_ENFORCE")
         .map(|v| matches!(v.as_str(), "1" | "true" | "TRUE" | "yes" | "YES"))
@@ -2695,11 +2691,10 @@ fn report_iam_enforcement_model() {
         return;
     }
     info!(
-        "IAM enforcement is on. Access keys bound to an IAM user are \
-         evaluated against their policies; a key not bound to any user \
-         acts as an administrator so the first users and policies can be \
-         created. Set AWSIM_REQUIRE_SIGNED_REQUESTS=true to reject \
-         unknown keys outright."
+        "IAM enforcement is on. Access keys of IAM users and role sessions \
+         are evaluated against their policies, and any other key is \
+         refused. Create the first users and policies with the admin \
+         access key (AWSIM_ADMIN_ACCESS_KEY, `awsim-admin` by default)."
     );
 }
 
