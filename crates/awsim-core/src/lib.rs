@@ -53,6 +53,7 @@ pub use router::{DEFAULT_PARTITION, RequestContext};
 pub use state::{AccountRegionStore, Snapshottable, restore_store, snapshot_store};
 pub use tick::{TestDriver, WorkerPool};
 
+use axum::http::HeaderMap;
 use bytes::Bytes;
 use futures::stream::BoxStream;
 use serde_json::Value;
@@ -134,6 +135,25 @@ pub trait ServiceHandler: Send + Sync {
         _partition: &str,
     ) -> Option<String> {
         None
+    }
+
+    /// The JSON document for a request body that the service also accepts in
+    /// another form, as Neptune accepts a query in a form body.
+    ///
+    /// The document then takes the place of the body, and the request is read
+    /// with the service's own protocol. `None`, the default, reads the body
+    /// as it is.
+    fn json_body(&self, _headers: &HeaderMap, _body: &Bytes) -> Option<Bytes> {
+        None
+    }
+
+    /// Gives an error the form that the service's clients read.
+    ///
+    /// Called for every failure of a request to this service, also for those
+    /// that the gateway raises itself, such as a denied IAM check. The
+    /// default keeps the error.
+    fn shape_error(&self, error: AwsError, _request_id: &str) -> AwsError {
+        error
     }
 
     /// Handle an AWS API operation.

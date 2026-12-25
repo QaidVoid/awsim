@@ -164,7 +164,10 @@ impl ProcessBody {
 }
 
 struct ProcessMeta {
+    /// Empty until a request resolves to an operation.
     service: String,
+    /// The service that shapes the error of the request.
+    target_service: String,
     region: String,
     account_id: String,
     access_key: Option<String>,
@@ -307,6 +310,7 @@ pub async fn dispatch_request(
 
     let mut meta = ProcessMeta {
         service: String::new(),
+        target_service: String::new(),
         region: state.default_region.clone(),
         account_id: state.default_account_id.clone(),
         access_key: None,
@@ -332,6 +336,10 @@ pub async fn dispatch_request(
             operation,
         }) => (status, headers, body, Some(operation), None, None),
         Err((protocol, error)) => {
+            let error = match state.services.get(&meta.target_service) {
+                Some(handler) => handler.shape_error(error, &request_id),
+                None => error,
+            };
             warn!(
                 error_code = %error.code,
                 error_message = %error.message,
@@ -521,6 +529,7 @@ async fn process_request(
     meta.region = region.clone();
     meta.account_id = account_id.clone();
     meta.access_key = access_key.clone();
+    meta.target_service.clone_from(&service_name);
 
     // 1b. Enforce signed-request mode when configured. The default
     // stays permissive so existing tests / dev workflows aren't
@@ -629,7 +638,12 @@ async fn process_request(
     })?;
 
     // 3. Determine effective protocol
-    let mut detected = protocol::effective_protocol(handler.protocol(), headers, body);
+    let json_body = handler.json_body(headers, body);
+    let mut detected = match json_body {
+        Some(_) => handler.protocol(),
+        None => protocol::effective_protocol(handler.protocol(), headers, body),
+    };
+    let body = json_body.as_ref().unwrap_or(body);
 
     // 3b. Let the service route on its host, for requests whose host
     // names the resource (S3 Access Points).
@@ -704,6 +718,7 @@ async fn process_request(
         Err(e) => return Err((detected, e)),
     };
     meta.service = service_name.clone();
+    meta.target_service.clone_from(&service_name);
 
     debug!(
         service = %service_name,
@@ -1122,8 +1137,20 @@ fn extract_service_info(
         );
     }
 
-    // 4. Host header. Convention-based, only trusted when the host's
-    //    leftmost segment matches a registered service signing name.
+    // 4. Host header. A Neptune endpoint names its region, and its first
+    //    segments are chosen by the user, so it goes before the general
+    //    search. For other hosts the convention is only trusted when a
+    //    segment matches a registered service signing name.
+    if let Some(host) = headers.get("host").and_then(|v| v.to_str().ok())
+        && let Some(region) = neptune_host_region(host)
+    {
+        return (
+            "neptune-db".to_string(),
+            region.to_string(),
+            state.default_account_id.clone(),
+            None,
+        );
+    }
     if let Some(host) = headers.get("host").and_then(|v| v.to_str().ok())
         && let Some(service) = extract_service_from_host(host, state)
     {
@@ -1210,6 +1237,14 @@ fn resolve_service_from_target(target: &str) -> Option<String> {
     Some(service.to_string())
 }
 
+/// The region of a Neptune cluster or instance endpoint, such as
+/// `graph.cluster-abc.us-east-1.neptune.amazonaws.com:8182`.
+fn neptune_host_region(host: &str) -> Option<&str> {
+    let host = host.split(':').next()?;
+    let resource = host.strip_suffix(".neptune.amazonaws.com")?;
+    resource.rsplit_once('.').map(|(_, region)| region)
+}
+
 /// Extract service name from Host header by walking dot-segments
 /// left-to-right and returning the first one that matches a
 /// registered service's signing name.
@@ -1279,6 +1314,8 @@ fn resolve_service_from_path(path: &str) -> Option<String> {
         p if p.starts_with("/model/") => "bedrock-runtime",
         // EventBridge Scheduler
         p if p.starts_with("/schedules") || p.starts_with("/schedule-groups") => "scheduler",
+        // Neptune data plane
+        "/openCypher" | "/opencypher" | "/gremlin" | "/sparql" => "neptune-db",
         // EKS
         p if p.starts_with("/clusters") || p == "/tags" || p.starts_with("/tags/") => "eks",
         // S3 (catch-all. Any path starting with / that doesn't match above could be S3)
@@ -1633,6 +1670,25 @@ mod host_routing_tests {
         assert!(xml.contains("<Operation>GetThing</Operation>"), "{xml}");
         assert!(xml.contains("<Tenant>acme-eu-west-1</Tenant>"), "{xml}");
         assert!(xml.contains("<Key>dir/file</Key>"), "{xml}");
+    }
+
+    #[test]
+    fn neptune_endpoints_name_their_region() {
+        for (host, region) in [
+            (
+                "graph.cluster-abc.eu-west-1.neptune.amazonaws.com:8182",
+                Some("eu-west-1"),
+            ),
+            (
+                "s3.cluster-ro-abc.us-east-1.neptune.amazonaws.com",
+                Some("us-east-1"),
+            ),
+            ("neptune.amazonaws.com", None),
+            ("rds.us-east-1.amazonaws.com", None),
+            ("localhost:4566", None),
+        ] {
+            assert_eq!(neptune_host_region(host), region, "{host}");
+        }
     }
 
     #[tokio::test]
