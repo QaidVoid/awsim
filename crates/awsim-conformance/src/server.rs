@@ -171,7 +171,13 @@ fn register_services(
     state.register(ec2, vec![]);
 
     let rds = Arc::new(awsim_rds::RdsService::new());
+    let neptune = awsim_neptune::NeptuneService::new(rds.as_ref().clone());
+    let neptune_routes = {
+        use awsim_core::ServiceHandler;
+        neptune.routes()
+    };
     state.register(rds, vec![]);
+    state.register(Arc::new(neptune), neptune_routes);
 
     let appsync = awsim_appsync::AppSyncService::new();
     let appsync_routes = {

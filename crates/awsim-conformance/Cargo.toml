@@ -38,6 +38,7 @@ awsim-kendra = { path = "../awsim-kendra" }
 awsim-kinesis = { path = "../awsim-kinesis" }
 awsim-kms = { path = "../awsim-kms" }
 awsim-lambda = { path = "../awsim-lambda" }
+awsim-neptune = { path = "../awsim-neptune" }
 awsim-opensearch = { path = "../awsim-opensearch" }
 awsim-organizations = { path = "../awsim-organizations" }
 awsim-polly = { path = "../awsim-polly" }

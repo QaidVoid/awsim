@@ -54,6 +54,7 @@ awsim-waf = { workspace = true }
 awsim-scheduler = { workspace = true }
 awsim-comprehend = { workspace = true }
 awsim-kendra = { workspace = true }
+awsim-neptune = { workspace = true }
 awsim-opensearch = { workspace = true }
 awsim-organizations = { workspace = true }
 awsim-cloudtrail = { workspace = true }

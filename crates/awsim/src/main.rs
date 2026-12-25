@@ -47,6 +47,11 @@ mod ui;
 /// [`Cli::max_blocking_threads`] for the measurements behind the value.
 const DEFAULT_MAX_BLOCKING_THREADS: usize = 128;
 
+/// Stack of every worker and blocking thread. A deeply nested openCypher
+/// expression needs almost all of the usual 2 MiB in a release build and more
+/// in a debug build. The system gives a thread only the pages that it uses.
+const THREAD_STACK_SIZE: usize = 8 * 1024 * 1024;
+
 #[derive(Parser)]
 #[command(
     name = "awsim",
@@ -449,6 +454,7 @@ fn main() -> Result<()> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .max_blocking_threads(max_blocking)
+        .thread_stack_size(THREAD_STACK_SIZE)
         .build()?;
     runtime.block_on(async_main())
 }
@@ -3234,7 +3240,13 @@ fn register_services(
 
     let rds = Arc::new(awsim_rds::RdsService::new());
     let rds_clone = Arc::clone(&rds);
+    let neptune = awsim_neptune::NeptuneService::new(rds.as_ref().clone());
+    let neptune_routes = {
+        use awsim_core::ServiceHandler;
+        neptune.routes()
+    };
     state.register(rds, vec![]);
+    state.register(Arc::new(neptune), neptune_routes);
 
     // The RDS Data API is opt-in: it backs SQL execution with a real
     // PostgreSQL via Docker, so it is only compiled and registered when
