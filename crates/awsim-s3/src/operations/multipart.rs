@@ -13,6 +13,7 @@ use crate::util::{compute_etag, compute_multipart_etag, now_rfc7231};
 use md5::Digest;
 
 use super::bucket::no_such_bucket;
+use super::object::{CopySource, no_such_key, resolve_version};
 use super::{require_str, trailer_checksum_algorithm, upload_body};
 
 /// POST /{Bucket}/{Key+}?uploads. Initiate a multipart upload.
@@ -170,7 +171,8 @@ pub fn upload_part_copy(state: &S3State, input: &Value) -> Result<Value, AwsErro
     let _key = require_str(input, "Key")?;
     let upload_id = require_str(input, "uploadId")?;
     let part_number_str = require_str(input, "partNumber")?;
-    let copy_source = require_str(input, "CopySource")?;
+    let source = CopySource::from_input(input)?;
+    let (src_bucket, src_key) = (source.bucket.as_str(), source.key.as_str());
 
     let part_number: u32 = part_number_str.parse().map_err(|_| {
         AwsError::bad_request("InvalidPartNumber", "partNumber must be a positive integer")
@@ -182,31 +184,18 @@ pub fn upload_part_copy(state: &S3State, input: &Value) -> Result<Value, AwsErro
         ));
     }
 
-    // copy_source is "src-bucket/src-key" (may have leading slash).
-    let copy_source = copy_source.trim_start_matches('/');
-    let slash = copy_source.find('/').ok_or_else(|| {
-        AwsError::bad_request("InvalidArgument", "CopySource must be in format bucket/key")
-    })?;
-    let src_bucket = &copy_source[..slash];
-    let src_key = &copy_source[slash + 1..];
-
     let source_data = {
         let bucket = state
             .buckets
             .get(src_bucket)
             .ok_or_else(|| no_such_bucket(src_bucket))?;
-        let versions = bucket.objects.get(src_key).ok_or_else(|| {
-            AwsError::not_found(
-                "NoSuchKey",
-                format!("The specified key '{src_key}' does not exist"),
-            )
-        })?;
-        let obj = versions.current().ok_or_else(|| {
-            AwsError::not_found(
-                "NoSuchKey",
-                format!("The specified key '{src_key}' does not exist"),
-            )
-        })?;
+        let versions = bucket
+            .objects
+            .get(src_key)
+            .ok_or_else(|| no_such_key(src_key))?;
+        let obj = resolve_version(&versions, source.version_id.as_deref())
+            .filter(|obj| !obj.is_delete_marker)
+            .ok_or_else(|| no_such_key(src_key))?;
         obj.body
             .read_all()
             .map_err(|e| AwsError::internal(format!("read source body: {e}")))?

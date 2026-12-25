@@ -2,6 +2,7 @@ use awsim_core::{AccountRegionStore, RequestContext, ResourcePolicyLookup, arn};
 use awsim_iam_policy::PolicyDocument;
 use serde_json::Value;
 
+use crate::operations::object::CopySource;
 use crate::state::S3State;
 
 pub struct S3ResourcePolicyLookup {
@@ -192,20 +193,19 @@ fn has_version_id(value: &Value) -> bool {
         .is_some_and(|v| !v.is_empty())
 }
 
-/// The read check on an `x-amz-copy-source` (`bucket/key[?versionId=v]`).
+/// The read check on an `x-amz-copy-source`.
 fn copy_source_check(copy_source: &str, ctx: &RequestContext) -> Option<(String, String)> {
-    let source = copy_source.trim_start_matches('/');
-    let (path, query) = source.split_once('?').unwrap_or((source, ""));
-    if !path.contains('/') {
-        return None;
-    }
-    let versioned = query.split('&').any(|kv| kv.starts_with("versionId="));
-    let action = if versioned {
+    let source = CopySource::parse(copy_source)?;
+    let action = if source.version_id.is_some() {
         "s3:GetObjectVersion"
     } else {
         "s3:GetObject"
     };
-    Some((action.to_string(), arn::build_partition(ctx, "s3", path)))
+    let resource = format!("{}/{}", source.bucket, source.key);
+    Some((
+        action.to_string(),
+        arn::build_partition(ctx, "s3", resource),
+    ))
 }
 
 /// The condition keys AWS adds to a listing's `s3:ListBucket` (or `s3:ListBucketVersions`)
@@ -613,6 +613,13 @@ mod tests {
                 pair("s3:GetObject", "arn:aws:s3:::src/from"),
                 pair("s3:PutObject", "arn:aws:s3:::dst/to"),
             ]
+        );
+        assert_eq!(
+            checks(
+                "PutObject",
+                json!({ "Bucket": "dst", "Key": "to", "CopySource": "src%2Fsecret%2Fa%20b" })
+            )[0],
+            pair("s3:GetObject", "arn:aws:s3:::src/secret/a b")
         );
     }
 

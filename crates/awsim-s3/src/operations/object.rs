@@ -260,8 +260,8 @@ fn parse_tagging_querystring(raw: &str) -> HashMap<String, String> {
     out
 }
 
-/// Minimal percent-decoder for AWS tag values. Handles `+` (space) and
-/// `%XX` hex escapes. Invalid escapes are surfaced as-is.
+/// Minimal percent-decoder for AWS tag values and copy sources. Handles
+/// `+` (space) and `%XX` hex escapes. Invalid escapes are surfaced as-is.
 fn percent_decode(s: &str) -> String {
     let bytes = s.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
@@ -494,25 +494,42 @@ fn extract_user_metadata(input: &Value) -> HashMap<String, String> {
     metadata
 }
 
-/// Strip an optional `?versionId=X` suffix from a CopySource value, returning
-/// `(bucket_and_key, version_id)`.
-fn split_copy_source_version(raw: &str) -> (&str, Option<&str>) {
-    if let Some((path, query)) = raw.split_once('?') {
-        for kv in query.split('&') {
-            if let Some(v) = kv.strip_prefix("versionId=") {
-                return (path, Some(v));
-            }
-        }
-        (path, None)
-    } else {
-        (raw, None)
+/// The object an `x-amz-copy-source` header names.
+pub(crate) struct CopySource {
+    pub bucket: String,
+    pub key: String,
+    pub version_id: Option<String>,
+}
+
+impl CopySource {
+    /// Parse `[/]bucket/key[?versionId=id]`. The value is URL-encoded, so a
+    /// `?` that belongs to the key arrives as `%3F`, and the slashes may
+    /// arrive as `%2F`.
+    pub(crate) fn parse(header: &str) -> Option<Self> {
+        let (path, query) = header.split_once('?').unwrap_or((header, ""));
+        let path = percent_decode(path);
+        let (bucket, key) = path.strip_prefix('/').unwrap_or(&path).split_once('/')?;
+        Some(Self {
+            bucket: bucket.to_string(),
+            key: key.to_string(),
+            version_id: query
+                .split('&')
+                .find_map(|pair| pair.strip_prefix("versionId="))
+                .map(percent_decode),
+        })
+    }
+
+    pub(crate) fn from_input(input: &Value) -> Result<Self, AwsError> {
+        Self::parse(require_str(input, "CopySource")?).ok_or_else(|| {
+            AwsError::bad_request("InvalidArgument", "CopySource must be in format bucket/key")
+        })
     }
 }
 
 /// Look up an object respecting an optional caller-supplied VersionId. Returns
 /// the matched entry (which may itself be a delete marker. Callers decide how
 /// to react). When no VersionId is supplied, returns the latest non-DM entry.
-fn resolve_version<'a>(
+pub(crate) fn resolve_version<'a>(
     versions: &'a ObjectVersions,
     version_id: Option<&str>,
 ) -> Option<&'a S3Object> {
@@ -1134,17 +1151,8 @@ fn copy_object(state: &S3State, input: &Value, ctx: &RequestContext) -> Result<V
     }
     let dst_bucket = require_str(input, "Bucket")?;
     let dst_key = require_str(input, "Key")?;
-    let copy_source = require_str(input, "CopySource")?;
-
-    // copy_source format: "src-bucket/src-key[?versionId=X]" (may start with /)
-    let copy_source = copy_source.trim_start_matches('/');
-    let (path, src_version) = split_copy_source_version(copy_source);
-    let slash_pos = path.find('/').ok_or_else(|| {
-        AwsError::bad_request("InvalidArgument", "CopySource must be in format bucket/key")
-    })?;
-
-    let src_bucket = &path[..slash_pos];
-    let src_key = &path[slash_pos + 1..];
+    let source = CopySource::from_input(input)?;
+    let (src_bucket, src_key) = (source.bucket.as_str(), source.key.as_str());
 
     // Read source object (possibly a specific historical version).
     let (
@@ -1170,7 +1178,8 @@ fn copy_object(state: &S3State, input: &Value, ctx: &RequestContext) -> Result<V
             .objects
             .get(src_key)
             .ok_or_else(|| no_such_key(src_key))?;
-        let obj = resolve_version(&versions, src_version).ok_or_else(|| no_such_key(src_key))?;
+        let obj = resolve_version(&versions, source.version_id.as_deref())
+            .ok_or_else(|| no_such_key(src_key))?;
         if obj.is_delete_marker {
             return Err(no_such_key(src_key));
         }

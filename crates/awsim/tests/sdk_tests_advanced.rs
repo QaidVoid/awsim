@@ -454,6 +454,96 @@ async fn test_s3_copy_object() {
         .expect("original should still exist after copy");
 }
 
+#[tokio::test]
+async fn test_s3_copies_from_url_encoded_sources() {
+    let endpoint = start_server().await;
+    let client = make_s3_client(&endpoint).await;
+    client
+        .create_bucket()
+        .bucket("copy-encoded")
+        .send()
+        .await
+        .expect("CreateBucket failed");
+
+    let sources = [
+        ("with space.txt", "copy-encoded/with%20space.txt"),
+        ("c++.txt", "copy-encoded/c%2B%2B.txt"),
+        ("caf\u{e9}/\u{e9}.txt", "/copy-encoded/caf%C3%A9/%C3%A9.txt"),
+        ("x%41y", "copy-encoded/x%2541y"),
+    ];
+    for (key, source) in sources {
+        client
+            .put_object()
+            .bucket("copy-encoded")
+            .key(key)
+            .body(ByteStream::from(key.as_bytes().to_vec()))
+            .send()
+            .await
+            .expect("PutObject failed");
+
+        client
+            .copy_object()
+            .copy_source(source)
+            .bucket("copy-encoded")
+            .key("copied")
+            .send()
+            .await
+            .unwrap_or_else(|e| panic!("CopyObject from {source}: {e:?}"));
+
+        let upload = client
+            .create_multipart_upload()
+            .bucket("copy-encoded")
+            .key("part-copied")
+            .send()
+            .await
+            .expect("CreateMultipartUpload failed");
+        let upload_id = upload.upload_id().expect("an upload id");
+        let part = client
+            .upload_part_copy()
+            .copy_source(source)
+            .bucket("copy-encoded")
+            .key("part-copied")
+            .upload_id(upload_id)
+            .part_number(1)
+            .send()
+            .await
+            .unwrap_or_else(|e| panic!("UploadPartCopy from {source}: {e:?}"));
+        let part = aws_sdk_s3::types::CompletedPart::builder()
+            .part_number(1)
+            .set_e_tag(
+                part.copy_part_result()
+                    .and_then(|r| r.e_tag())
+                    .map(Into::into),
+            )
+            .build();
+        client
+            .complete_multipart_upload()
+            .bucket("copy-encoded")
+            .key("part-copied")
+            .upload_id(upload_id)
+            .multipart_upload(
+                aws_sdk_s3::types::CompletedMultipartUpload::builder()
+                    .parts(part)
+                    .build(),
+            )
+            .send()
+            .await
+            .expect("CompleteMultipartUpload failed");
+
+        for copy in ["copied", "part-copied"] {
+            let got = client
+                .get_object()
+                .bucket("copy-encoded")
+                .key(copy)
+                .send()
+                .await
+                .expect("GetObject failed");
+            let body = got.body.collect().await.expect("a body").into_bytes();
+            assert_eq!(body, key.as_bytes(), "{copy} from {source}");
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // SQS
 // ---------------------------------------------------------------------------
