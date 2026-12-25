@@ -93,6 +93,12 @@ pub async fn start_server_with_scp(
     let kms_store = kms.store();
     state.register(Arc::new(kms), vec![]);
 
+    let rds = awsim_rds::RdsService::new();
+    let neptune = awsim_neptune::NeptuneService::new(rds.clone());
+    let neptune_routes = neptune.routes();
+    state.register(Arc::new(rds), vec![]);
+    state.register(Arc::new(neptune), neptune_routes);
+
     let mut authz = AuthzEngine::new(enforce);
     let iam_lookup: Arc<dyn awsim_core::PrincipalLookup> =
         Arc::new(awsim_iam::authz::IamPrincipalLookup::new(iam_store));

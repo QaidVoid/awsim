@@ -2313,6 +2313,8 @@ dependencies = [
  "awsim-iam-policy",
  "awsim-kms",
  "awsim-lambda",
+ "awsim-neptune",
+ "awsim-rds",
  "awsim-s3",
  "awsim-secretsmanager",
  "awsim-sns",
