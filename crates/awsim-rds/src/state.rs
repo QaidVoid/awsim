@@ -284,6 +284,10 @@ pub struct DbCluster {
     /// IAM roles associated with the cluster via `AddRoleToDBCluster`.
     #[serde(default)]
     pub associated_roles: Vec<DbClusterRole>,
+    /// Immutable id of the cluster, which IAM policies for the Neptune
+    /// data plane name.
+    #[serde(default = "crate::ids::new_cluster_resource_id")]
+    pub resource_id: String,
 }
 
 fn default_activity_stream_status() -> String {

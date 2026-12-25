@@ -11,9 +11,23 @@ use awsim_core::{AccountRegionStore, AwsError, Protocol, RequestContext, Service
 use serde_json::Value;
 use tracing::debug;
 
-use state::{RdsState, RdsStateSnapshot};
+use ids::NEPTUNE;
+use state::{DbCluster, DbInstance, RdsState, RdsStateSnapshot};
+
+/// A Neptune cluster as its data plane needs it.
+#[derive(Debug, Clone)]
+pub struct NeptuneCluster {
+    pub identifier: String,
+    pub resource_id: String,
+    pub engine_version: String,
+    pub endpoint: String,
+    pub reader_endpoint: String,
+    /// Endpoints of the instances. The first instance is the writer.
+    pub instance_endpoints: Vec<String>,
+}
 
 /// The AWSim RDS service handler.
+#[derive(Clone)]
 pub struct RdsService {
     store: AccountRegionStore<RdsState>,
 }
@@ -27,6 +41,29 @@ impl RdsService {
 
     fn get_state(&self, ctx: &RequestContext) -> Arc<RdsState> {
         self.store.get(&ctx.account_id, &ctx.region)
+    }
+
+    /// The clusters of an account and region whose engine is Neptune.
+    pub fn neptune_clusters(&self, account_id: &str, region: &str) -> Vec<NeptuneCluster> {
+        let state = self.store.get(account_id, region);
+        state
+            .clusters
+            .iter()
+            .filter(|cluster| cluster.engine == NEPTUNE)
+            .map(|cluster| NeptuneCluster {
+                identifier: cluster.identifier.clone(),
+                resource_id: cluster.resource_id.clone(),
+                engine_version: cluster.engine_version.clone(),
+                endpoint: cluster.endpoint.clone(),
+                reader_endpoint: cluster.reader_endpoint.clone(),
+                instance_endpoints: cluster
+                    .members
+                    .iter()
+                    .filter_map(|member| state.instances.get(member)?.endpoint.clone())
+                    .map(|endpoint| endpoint.address)
+                    .collect(),
+            })
+            .collect()
     }
 
     /// Count active DB instances for a given account+region. Used by
@@ -372,11 +409,21 @@ impl ServiceHandler for RdsService {
 
         let state = self.store.get(&account_id, &region);
 
-        for inst in snapshot.instances {
-            state.instances.insert(inst.identifier.clone(), inst);
+        for mut inst in snapshot.instances {
+            let (account_id, region) = parse_arn_account_region(&inst.arn);
+            use_neptune_endpoint(&mut inst, &account_id, &region);
+            self.store
+                .get(&account_id, &region)
+                .instances
+                .insert(inst.identifier.clone(), inst);
         }
-        for cluster in snapshot.clusters {
-            state.clusters.insert(cluster.identifier.clone(), cluster);
+        for mut cluster in snapshot.clusters {
+            let (account_id, region) = parse_arn_account_region(&cluster.arn);
+            use_neptune_endpoints(&mut cluster, &account_id, &region);
+            self.store
+                .get(&account_id, &region)
+                .clusters
+                .insert(cluster.identifier.clone(), cluster);
         }
         for sg in snapshot.subnet_groups {
             state.subnet_groups.insert(sg.name.clone(), sg);
@@ -416,6 +463,26 @@ impl ServiceHandler for RdsService {
         }
 
         Ok(())
+    }
+}
+
+/// Gives a Neptune instance from an older snapshot the endpoint that a new
+/// one gets.
+fn use_neptune_endpoint(instance: &mut DbInstance, account_id: &str, region: &str) {
+    if instance.engine == NEPTUNE
+        && let Some(endpoint) = &mut instance.endpoint
+    {
+        endpoint.address =
+            ids::instance_endpoint(NEPTUNE, &instance.identifier, account_id, region);
+    }
+}
+
+/// [`use_neptune_endpoint`] for a cluster.
+fn use_neptune_endpoints(cluster: &mut DbCluster, account_id: &str, region: &str) {
+    if cluster.engine == NEPTUNE {
+        cluster.endpoint = ids::cluster_endpoint(NEPTUNE, &cluster.identifier, account_id, region);
+        cluster.reader_endpoint =
+            ids::cluster_reader_endpoint(NEPTUNE, &cluster.identifier, account_id, region);
     }
 }
 

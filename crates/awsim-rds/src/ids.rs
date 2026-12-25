@@ -23,6 +23,9 @@ pub fn default_port(engine: &str) -> u16 {
     }
 }
 
+/// Engine name of Amazon Neptune.
+pub const NEPTUNE: &str = "neptune";
+
 /// Whether `engine` names an Aurora engine.
 ///
 /// Aurora instances belong to a DB cluster rather than standing alone,
@@ -34,18 +37,60 @@ pub fn is_aurora_engine(engine: &str) -> bool {
 }
 
 /// Build an endpoint address for a DB instance.
-pub fn instance_endpoint(identifier: &str, region: &str) -> String {
+pub fn instance_endpoint(engine: &str, identifier: &str, account: &str, region: &str) -> String {
+    if engine == NEPTUNE {
+        let customer = customer_label(account, region);
+        return format!("{identifier}.{customer}.{region}.neptune.amazonaws.com");
+    }
     format!("{identifier}.awsim.{region}.rds.localhost")
 }
 
 /// Build a cluster endpoint address.
-pub fn cluster_endpoint(identifier: &str, region: &str) -> String {
+pub fn cluster_endpoint(engine: &str, identifier: &str, account: &str, region: &str) -> String {
+    if engine == NEPTUNE {
+        let customer = customer_label(account, region);
+        return format!("{identifier}.cluster-{customer}.{region}.neptune.amazonaws.com");
+    }
     format!("{identifier}.cluster.awsim.{region}.rds.localhost")
 }
 
 /// Build a cluster reader endpoint address.
-pub fn cluster_reader_endpoint(identifier: &str, region: &str) -> String {
+pub fn cluster_reader_endpoint(
+    engine: &str,
+    identifier: &str,
+    account: &str,
+    region: &str,
+) -> String {
+    if engine == NEPTUNE {
+        let customer = customer_label(account, region);
+        return format!("{identifier}.cluster-ro-{customer}.{region}.neptune.amazonaws.com");
+    }
     format!("{identifier}.cluster-ro.awsim.{region}.rds.localhost")
+}
+
+/// The label that AWS puts into every endpoint of one account and region.
+/// It depends on nothing else, so an endpoint stays the same after a restart.
+fn customer_label(account: &str, region: &str) -> String {
+    const ALPHABET: &[u8; 36] = b"abcdefghijklmnopqrstuvwxyz0123456789";
+    let mut hash = account
+        .bytes()
+        .chain(*b"/")
+        .chain(region.bytes())
+        .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+            (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+        });
+    let mut label = String::from("c");
+    for _ in 0..11 {
+        label.push(char::from(ALPHABET[(hash % 36) as usize]));
+        hash /= 36;
+    }
+    label
+}
+
+/// Build the immutable id of a DB cluster.
+pub fn new_cluster_resource_id() -> String {
+    let random = uuid::Uuid::new_v4().simple().to_string();
+    format!("cluster-{}", random[..26].to_uppercase())
 }
 
 /// Build a DB instance ARN.

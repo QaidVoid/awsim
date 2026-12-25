@@ -8,8 +8,8 @@ use crate::{
         db_cluster_role_not_found, db_cluster_snapshot_not_found, invalid_parameter,
     },
     ids::{
-        cluster_arn, cluster_endpoint, cluster_reader_endpoint, default_engine_version,
-        default_port, now_iso8601,
+        NEPTUNE, cluster_arn, cluster_endpoint, cluster_reader_endpoint, default_engine_version,
+        default_port, new_cluster_resource_id, now_iso8601,
     },
     state::{
         DbCluster, DbClusterRole, DbGlobalCluster, DbGlobalClusterMember, RdsState,
@@ -23,6 +23,7 @@ fn cluster_to_value(c: &DbCluster) -> Value {
     let mut obj = json!({
         "DBClusterIdentifier": c.identifier,
         "DBClusterArn": c.arn,
+        "DbClusterResourceId": c.resource_id,
         "Engine": c.engine,
         "EngineVersion": c.engine_version,
         "Status": c.status,
@@ -144,8 +145,13 @@ pub fn create_db_cluster(
 ) -> Result<Value, AwsError> {
     let identifier = require_str(input, "DBClusterIdentifier")?;
     let engine = require_str(input, "Engine")?;
-    let master_username = require_str(input, "MasterUsername")?;
-    let _master_password = require_str(input, "MasterUserPassword")?;
+    // Neptune has no database users, so its clusters take no credentials.
+    let master_username = if engine == NEPTUNE {
+        opt_str(input, "MasterUsername").unwrap_or("admin")
+    } else {
+        require_str(input, "MasterUserPassword")?;
+        require_str(input, "MasterUsername")?
+    };
 
     match engine {
         "aurora" | "aurora-mysql" | "aurora-postgresql" | "mysql" | "postgres" | "docdb"
@@ -166,8 +172,8 @@ pub fn create_db_cluster(
         .to_string();
 
     let arn = cluster_arn(&ctx.partition, &ctx.region, &ctx.account_id, identifier);
-    let endpoint = cluster_endpoint(identifier, &ctx.region);
-    let reader_endpoint = cluster_reader_endpoint(identifier, &ctx.region);
+    let endpoint = cluster_endpoint(engine, identifier, &ctx.account_id, &ctx.region);
+    let reader_endpoint = cluster_reader_endpoint(engine, identifier, &ctx.account_id, &ctx.region);
 
     let vpc_security_groups: Vec<String> = input["VpcSecurityGroupIds"]
         .as_array()
@@ -235,6 +241,7 @@ pub fn create_db_cluster(
             .and_then(super::coerce_bool)
             .unwrap_or(false),
         associated_roles: Vec::new(),
+        resource_id: new_cluster_resource_id(),
     };
 
     let result = cluster_to_value(&cluster);
@@ -287,8 +294,8 @@ pub fn restore_db_cluster_from_snapshot(
         engine_version,
         status: "available".to_string(),
         master_username: snapshot.master_username.clone(),
-        endpoint: cluster_endpoint(identifier, &ctx.region),
-        reader_endpoint: cluster_reader_endpoint(identifier, &ctx.region),
+        endpoint: cluster_endpoint(engine, identifier, &ctx.account_id, &ctx.region),
+        reader_endpoint: cluster_reader_endpoint(engine, identifier, &ctx.account_id, &ctx.region),
         members: vec![],
         created_at: now_iso8601(),
         vpc_security_groups,
@@ -314,6 +321,7 @@ pub fn restore_db_cluster_from_snapshot(
         serverless_v2_scaling: parse_serverless_scaling(input)?,
         http_endpoint_enabled: false,
         associated_roles: Vec::new(),
+        resource_id: new_cluster_resource_id(),
     };
 
     let result = cluster_to_value(&cluster);

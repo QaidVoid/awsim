@@ -10,8 +10,8 @@ use crate::{
         invalid_db_instance_state, invalid_parameter,
     },
     ids::{
-        default_engine_version, default_port, instance_arn, instance_endpoint, is_aurora_engine,
-        now_iso8601,
+        NEPTUNE, default_engine_version, default_port, instance_arn, instance_endpoint,
+        is_aurora_engine, now_iso8601,
     },
     state::{DbEndpoint, DbInstance, RdsState},
 };
@@ -255,7 +255,7 @@ pub fn create_db_instance(
     // credentials, engine version, and storage from it. A standalone
     // instance instead carries its own master credentials and storage.
     let (master_username, engine_version, allocated_storage, storage_type) =
-        if is_aurora_engine(engine) {
+        if is_aurora_engine(engine) || (engine == NEPTUNE && cluster_identifier.is_some()) {
             let cluster_id = cluster_identifier.as_deref().ok_or_else(|| {
                 invalid_parameter(format!(
                     "The engine '{engine}' requires a DBClusterIdentifier; \
@@ -309,7 +309,7 @@ pub fn create_db_instance(
     };
 
     let arn = instance_arn(&ctx.partition, &ctx.region, &ctx.account_id, identifier);
-    let address = instance_endpoint(identifier, &ctx.region);
+    let address = instance_endpoint(engine, identifier, &ctx.account_id, &ctx.region);
     let port = default_port(engine);
 
     let vpc_security_groups: Vec<String> = input["VpcSecurityGroupIds"]
@@ -540,7 +540,7 @@ pub fn create_db_instance_read_replica(
         .unwrap_or(&source.instance_class)
         .to_string();
     let arn = instance_arn(&ctx.partition, &ctx.region, &ctx.account_id, identifier);
-    let address = instance_endpoint(identifier, &ctx.region);
+    let address = instance_endpoint(&source.engine, identifier, &ctx.account_id, &ctx.region);
     let port = default_port(&source.engine);
 
     let replica = DbInstance {
@@ -623,6 +623,7 @@ pub fn restore_db_instance_from_db_snapshot(
         .to_string();
     let port = default_port(&engine);
     let license_model = default_license_model(&engine).map(str::to_string);
+    let address = instance_endpoint(&engine, identifier, &ctx.account_id, &ctx.region);
 
     let vpc_security_groups: Vec<String> = input["VpcSecurityGroupIds"]
         .as_array()
@@ -644,10 +645,7 @@ pub fn restore_db_instance_from_db_snapshot(
         status: "available".to_string(),
         master_username: snapshot.master_username.clone(),
         allocated_storage: snapshot.allocated_storage,
-        endpoint: Some(DbEndpoint {
-            address: instance_endpoint(identifier, &ctx.region),
-            port,
-        }),
+        endpoint: Some(DbEndpoint { address, port }),
         subnet_group_name: opt_str(input, "DBSubnetGroupName").map(str::to_string),
         vpc_security_groups,
         multi_az: opt_bool(input, "MultiAZ").unwrap_or(false),
