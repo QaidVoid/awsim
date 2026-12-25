@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import gzip
 import json
 import os
 import re
@@ -61,6 +62,13 @@ def find_models(explicit: str | None) -> str | None:
         if hits:
             return hits[-1]
     return None
+
+
+def load_model(path: str) -> dict:
+    """Read a model, which botocore ships plain or gzip-compressed."""
+    opener = gzip.open if path.endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def renamed_output_members(model: dict) -> dict[str, list[tuple[str, str]]]:
@@ -249,8 +257,7 @@ def main() -> int:
         if not src_dir:
             continue
         checked += 1
-        with open(versions[-1], encoding="utf-8") as fh:
-            model = json.load(fh)
+        model = load_model(versions[-1])
         files = sources(src_dir)
 
         for op, pairs in sorted(renamed_output_members(model).items()):
