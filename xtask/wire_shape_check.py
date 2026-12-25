@@ -306,7 +306,7 @@ def main() -> int:
             print(f"  {line}")
     total = sum(len(set(v)) for v in findings.values())
     print(f"\n{total} finding(s) across {len(findings)} service(s)")
-    return 0
+    return 1
 
 
 if __name__ == "__main__":
